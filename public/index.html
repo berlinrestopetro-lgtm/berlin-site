@@ -343,6 +343,7 @@ header.site .wrap{display:flex;align-items:center;justify-content:space-between;
 <div class="modal" id="modal" role="dialog" aria-modal="true"><div class="box" id="modalBox"></div></div>
 <div class="toast" id="toast" role="status"></div>
 
+<script src="/hall.js"></script>
 <script>
 const IMG = {"logoRed": "/img/logoRed.png", "logoCream": "/img/logoCream.png", "window": "/img/window.jpg", "longtable": "/img/longtable.jpg", "vip": "/img/vip.jpg", "bar": "/img/bar.jpg", "facade": "/img/facade.jpg", "paul": "/img/paul.jpg", "saus": "/img/saus.jpg", "rulka": "/img/rulka.jpg", "pretzel": "/img/pretzel.jpg", "lamb": "/img/lamb.jpg", "brisket": "/img/brisket.jpg", "oxtail": "/img/oxtail.jpg", "ilya": "/img/ilya.jpg", "chef": "/img/chef.jpg", "hostess": "/img/hostess.jpg", "pair": "/img/pair.jpg", "waiter": "/img/waiter.jpg", "shak": "/img/shak.jpg", "dran": "/img/dran.jpg", "pelm": "/img/pelm.jpg", "beer2": "/img/beer2.jpg", "horse": "/img/horse.jpg", "sea": "/img/sea.jpg", "shrimp": "/img/shrimp.jpg", "mussels": "/img/mussels.jpg", "eggpl": "/img/eggpl.jpg", "comp2": "/img/comp2.jpg", "brioche": "/img/brioche.jpg", "noodle": "/img/noodle.jpg", "pickles": "/img/pickles.jpg"};
 let MENU = {cats:[],items:[]};
@@ -435,7 +436,7 @@ $('#cartSend').addEventListener('click', ()=>{
 });
 
 /* ---------- booking ---------- */
-const TABLES=[['41',30,30,110,76,'s',4],['42',30,128,110,76,'s',4],['50',30,226,110,76,'s',4],['51',30,324,110,76,'s',4],['32',30,452,110,76,'s',4],['35',30,550,110,76,'s',4],['40',196,36,84,84,'r',4],['43',196,146,84,84,'r',4],['53',186,258,110,76,'s',4],['22',186,380,110,76,'s',4],['21',186,502,110,76,'s',4],['52',340,60,110,76,'s',4],['6',500,300,90,260,'b',10],['7',664,30,84,84,'r',4,1],['10',664,136,84,84,'r',4,1],['20',664,242,84,84,'r',4,1],['30',664,348,84,84,'r',4,1]];
+let TABLES=HALLS.main; // схема зала из /hall.js; на пт/сб может отличаться (см. renderBook)
 let BUSY={}; // стол → true, если занят на выбранные день и время (из журнала броней)
 const BUSY_CACHE={}; let BUSY_HOURS=2;
 const toMin=t=>{const [h,m]=t.split(':').map(Number);return h*60+m;};
@@ -453,6 +454,8 @@ const pad=n=>String(n).padStart(2,'0');
 function days(){ const r=[]; for(let i=0;i<7;i++){ const d=new Date(); d.setDate(d.getDate()+i); r.push((i===0?'Сегодня, ':i===1?'Завтра, ':'')+DOW[d.getDay()]+' '+d.getDate()); } return r; }
 function isoDay(i){ const d=new Date(); d.setDate(d.getDate()+i); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
 function renderBook(){
+  TABLES=hallFor(isoDay(S.bk.day));
+  if(S.bk.sel!=='vip'&&!TABLES.some(t=>t[0]===S.bk.sel)) S.bk.sel=TABLES[0][0];
   calcBusy();
   const B=S.bk, plan=$('#plan');
   plan.querySelectorAll('.t').forEach(x=>x.remove());

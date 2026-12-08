@@ -143,6 +143,13 @@ echo "Пароль изменён"
 PWD
 chmod +x /usr/local/bin/berlin-password
 
+cat > /usr/local/bin/berlin-user <<'USR'
+#!/usr/bin/env bash
+# Сотрудники журнала броней: berlin-user list | add <логин> <Имя> | passwd <логин> | del <логин>
+exec runuser -u berlin -- /usr/bin/node /opt/berlin-site/scripts/users.js "$@"
+USR
+chmod +x /usr/local/bin/berlin-user
+
 # Резервная копия броней каждый день, хранится 90 дней
 mkdir -p /var/backups/berlin && chmod 700 /var/backups/berlin
 cat > /etc/cron.daily/berlin-backup <<'BAK'
@@ -170,5 +177,5 @@ echo "================ ГОТОВО ================"
 curl -s http://127.0.0.1:3000/api/health || echo "Сайт не ответил — пришлите вывод: journalctl -u berlin-site -n 50"
 echo
 echo "Обновить сайт после изменений в GitHub: berlin-update"
-echo "Журнал броней: https://$DOMAIN/admin.html   Сменить пароль: berlin-password"
+echo "Журнал броней: https://$DOMAIN/admin.html   Сотрудники: berlin-user list | add | passwd | del"
 if [ "${SHOW_PASS:-0}" = 1 ]; then echo; echo "Пароль журнала броней: $NEW_ADMIN_PASS  (запишите его, в чат не отправляйте)"; fi

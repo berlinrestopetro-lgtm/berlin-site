@@ -51,10 +51,25 @@ a{color:inherit}
 .cm{font-size:14px;background:var(--paper);border-radius:12px;padding:8px 10px}
 .acts{display:flex;gap:6px;flex-wrap:wrap}
 .acts .btn{min-height:40px;font-size:13px;padding:0 14px}
+.hist{font-size:12.5px;color:var(--muted)}.hist summary{cursor:pointer;list-style:none}.hist summary::-webkit-details-marker{display:none}.hist div{padding:3px 0;border-top:1px solid var(--line)}
 .warn{font-size:13px;font-weight:800;color:var(--red-t)}
 .empty{text-align:center;color:var(--muted);padding:40px 10px;font-weight:700}
 .fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:30;min-height:56px;padding:0 22px;font-size:16px;box-shadow:0 12px 30px -10px rgba(0,0,0,.5)}
-.hall{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.plan2{position:relative;width:100%;aspect-ratio:800/700;border-radius:20px;background:#2A211C;border:2px solid #4A3F38;overflow:hidden}
+.plan2 .winbar{position:absolute;right:0;top:3.4%;width:1.3%;height:60%;background:#6E9BFF;opacity:.75}
+.plan2 .lbl{position:absolute;font-size:9px;font-weight:800;color:#9DB9FF}
+.plan2 .barbox{position:absolute;left:82.5%;top:71.4%;width:13.75%;height:22.8%;border-radius:10px;background:var(--blue);display:flex;align-items:center;justify-content:center;font-family:'Arian AMU';color:var(--cream);font-size:13px}
+.pt{position:absolute;border:none;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;background:#F3E9DE;color:var(--ink);line-height:1.05;overflow:hidden}
+.pt b{font-family:'Arian AMU';font-weight:400;font-size:clamp(12px,3.6vw,20px)}
+.pt small{font-size:clamp(8px,2.3vw,11px);font-weight:700;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:0 2px}
+.pt.win{box-shadow:inset 0 0 0 2px #6E9BFF}
+.pt.busy{background:#3A332E;color:#F3E9DE;box-shadow:inset 0 0 0 2px #6B5E55}
+.pt.new{background:var(--red);color:#fff}
+.pt.came{background:var(--green);color:#fff}
+.vipbtn{position:relative;width:100%;min-height:56px;border-radius:16px;margin-top:10px;border:1.5px solid var(--line);flex-direction:row;justify-content:space-between;padding:0 16px;gap:10px}
+.vipbtn b{font-size:18px}.vipbtn small{font-size:13px}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;font-weight:700;color:var(--muted);margin-top:10px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:5px;vertical-align:-1px;border:1px solid rgba(0,0,0,.15)}
 .ht{border-radius:16px;padding:10px;background:#fff;min-height:84px;display:flex;flex-direction:column;gap:2px;border:none;text-align:left}
 .ht b{font-family:'Arian AMU';font-weight:400;font-size:20px}
 .ht small{font-size:12px;color:var(--muted)}
@@ -85,6 +100,7 @@ a{color:inherit}
  <img src="/img/logoRed.png" alt="BERLIN">
  <h1 class="disp" style="font-size:30px">Журнал броней</h1>
  <form id="loginForm" style="display:flex;flex-direction:column;gap:10px">
+  <input name="login" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Логин" required style="min-height:52px;border-radius:14px;border:1.5px solid var(--line);padding:0 14px;font-size:17px">
   <input type="password" name="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Пароль" required style="min-height:52px;border-radius:14px;border:1.5px solid var(--line);padding:0 14px;font-size:17px">
   <p class="err" id="loginErr"></p>
   <button class="btn btn-red" style="min-height:52px;font-size:16px">Войти</button>
@@ -93,7 +109,7 @@ a{color:inherit}
 
 <div id="app" class="hidden">
  <header class="top">
-  <div><small>BERLIN</small><span class="disp">Журнал броней</span></div>
+  <div><small>BERLIN · <span id="who"></span></small><span class="disp">Журнал броней</span></div>
   <button class="btn btn-ghost" id="logout" style="min-height:38px">Выйти</button>
  </header>
  <main class="wrap">
@@ -114,11 +130,12 @@ a{color:inherit}
 <div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
 <div class="toast" id="toast"></div>
 
+<script src="/hall.js"></script>
 <script>
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-// Столы зала: номер и число мест (как на схеме на сайте)
-const TABLES=[['41',4],['42',4],['50',4],['51',4],['32',4],['35',4],['40',4],['43',4],['53',4],['22',4],['21',4],['52',4],['6',10],['7',4],['10',4],['20',4],['30',4],['vip',10]];
+// Столы зала берутся из /hall.js (та же схема, что на сайте; на пт/сб может быть другая)
+const tablesFor=date=>hallFor(date).map(t=>[t[0],t[6]]).concat([VIP]);
 const tname=t=>!t?'Без стола':t==='vip'?'VIP':'№'+t;
 const TIMES=[];for(let m=10*60;m<=24*60+30;m+=30){const h=Math.floor(m/60)%24;TIMES.push(String(h).padStart(2,'0')+':'+String(m%60).padStart(2,'0'));}
 const STATUS={new:'Новая',confirmed:'Подтверждена',came:'Пришли',cancelled:'Отменена',noshow:'Не пришли'};
@@ -167,17 +184,30 @@ function renderList(){
     <div><div class="who">${esc(b.name)}</div><div class="meta"><span>${esc(b.phone||'без телефона')}</span><span>${SRC[b.source]||'Сайт'}</span></div></div>
     ${b.comment?`<div class="cm">${esc(b.comment)}</div>`:''}
     ${b.conflict?'<div class="warn">Этот стол уже был занят на это время — проверьте</div>':''}
+    ${histHtml(b)}
     <div class="acts">${actions(b)}</div></article>`).join(''):'<div class="empty">На этот день броней нет</div>';
 }
+function hm(iso){const d=new Date(iso);return pad(d.getDate())+'.'+pad(d.getMonth()+1)+' '+pad(d.getHours())+':'+pad(d.getMinutes());}
+function histHtml(b){const h=b.history||[];if(!h.length)return '';const last=h[h.length-1];
+  return `<details class="hist"><summary>${esc(last.by)} ${esc(last.text)} · ${hm(last.at)}${h.length>1?` <u>история (${h.length})</u>`:''}</summary>${h.slice().reverse().map(x=>`<div>${hm(x.at)} — <b>${esc(x.by)}</b> ${esc(x.text)}</div>`).join('')}</details>`;}
 function plural(n,a,b,c){n=Math.abs(n)%100;const n1=n%10;if(n>10&&n<20)return c;if(n1>1&&n1<5)return b;if(n1===1)return a;return c;}
 
+function hallBooking(id){const t=toMin(S.hallTime);return S.list.find(x=>x.date===S.day&&x.table===id&&['new','confirmed','came'].includes(x.status)&&Math.abs(toMin(x.time)-t)<S.hours*60);}
 function renderHall(){
   if(!S.hallTime){const now=new Date(),m=now.getHours()*60+now.getMinutes();S.hallTime=TIMES.find(t=>toMin(t)>=Math.max(m,12*60)-15)||'19:00';}
   $('#hallTime').innerHTML=TIMES.map(t=>`<option ${t===S.hallTime?'selected':''}>${t}</option>`).join('');
-  $('#hallNote').textContent=`стол занят ${S.hours} ч после брони`;
-  const t=toMin(S.hallTime), act=S.list.filter(b=>b.date===S.day&&['new','confirmed','came'].includes(b.status));
-  $('#hall').innerHTML=TABLES.map(([id,seats])=>{const b=act.find(x=>x.table===id&&Math.abs(toMin(x.time)-t)<S.hours*60);
-    return `<button class="ht ${b?(b.status==='new'?'new':'busy'):''}" data-hall="${id}"><b>${tname(id)}</b><small>${b?esc(b.time+' · '+b.name+' · '+b.guests+' гост.'):'свободен · '+seats+' мест'}</small></button>`;}).join('');
+  const wd=new Date(S.day+'T00:00').getDay(), wk=(wd===5||wd===6)&&HALLS.weekend;
+  $('#hallNote').textContent=(wk?'расстановка пт/сб · ':'')+`стол занят ${S.hours} ч после брони`;
+  const cls=b=>b?(b.status==='new'?'new':b.status==='came'?'came':'busy'):'';
+  const first=n=>esc(String(n||'').split(' ')[0]);
+  const tables=hallFor(S.day).map(([id,x,y,w,h,k,seats,win])=>{const b=hallBooking(id);
+    return `<button class="pt ${cls(b)} ${win?'win':''}" data-hall="${id}" style="left:${x/8}%;top:${y/7}%;width:${w/8}%;height:${h/7}%;border-radius:${k==='r'?'50%':'12px'}" aria-label="Стол ${id}${b?', '+esc(b.time+' '+b.name):', свободен'}"><b>${id}</b>${b?`<small>${esc(b.time)}</small><small>${first(b.name)}</small>`:`<small>${seats} м</small>`}</button>`;}).join('');
+  const vb=hallBooking('vip');
+  $('#hall').innerHTML=`<div class="plan2">
+    <div class="winbar"></div><span class="lbl" style="right:2.5%;top:65%">ОКНА В ПАРК ↑</span>
+    <div class="barbox">БАР</div><span class="lbl" style="left:41%;bottom:2%">↓ ВХОД</span>${tables}</div>
+    <button class="pt vipbtn ${cls(vb)}" data-hall="vip"><b>VIP-комната</b><small>${vb?esc(vb.time+' · '+vb.name+' · '+vb.guests+' гост.'):'свободна · до 10 гостей'}</small></button>
+    <div class="legend"><span><i style="background:#F3E9DE"></i>свободен</span><span><i style="background:var(--red)"></i>новая бронь</span><span><i style="background:#3A332E"></i>забронирован</span><span><i style="background:var(--green)"></i>гости пришли</span></div>`;
 }
 
 function render(){renderDays(); if(S.tab==='list') renderList(); else renderHall();}
@@ -200,7 +230,7 @@ function openForm(b,preset={}){
   const isNew=!b; b=b||{date:S.day,time:preset.time||S.hallTime||'19:00',guests:2,table:preset.table||'',name:'',phone:'',comment:'',source:'phone'};
   const dayOpts=days().slice(1).map(d=>`<option value="${iso(d)}" ${iso(d)===b.date?'selected':''}>${dayLabel(d)}, ${d.getDate()}.${pad(d.getMonth()+1)}</option>`).join('');
   const timeOpts=TIMES.map(t=>`<option ${t===b.time?'selected':''}>${t}</option>`).join('');
-  const tblOpts=`<option value="">Без стола</option>`+TABLES.map(([id,s])=>`<option value="${id}" ${id===b.table?'selected':''}>${tname(id)} · ${s} мест</option>`).join('');
+  const tblOpts=`<option value="">Без стола</option>`+tablesFor(b.date).map(([id,s])=>`<option value="${id}" ${id===b.table?'selected':''}>${tname(id)} · ${s} мест</option>`).join('');
   $('#sheet').innerHTML=`<h2 class="disp">${isNew?'Новая бронь':'Изменить бронь'}</h2>
    <form id="bf" style="display:flex;flex-direction:column;gap:10px" novalidate>
     <div class="g2"><label class="f">День<select name="date">${dayOpts}</select></label><label class="f">Время<select name="time">${timeOpts}</select></label></div>
@@ -243,7 +273,7 @@ document.addEventListener('click',async e=>{
   }
   if(t.dataset.edit){openForm(S.list.find(b=>b.id===t.dataset.edit));return;}
   if(t.dataset.hall){
-    const tt=toMin(S.hallTime),b=S.list.find(x=>x.date===S.day&&x.table===t.dataset.hall&&['new','confirmed','came'].includes(x.status)&&Math.abs(toMin(x.time)-tt)<S.hours*60);
+    const b=hallBooking(t.dataset.hall);
     if(b){openForm(b);} else openForm(null,{table:t.dataset.hall,time:S.hallTime});
     return;
   }
@@ -254,14 +284,14 @@ $('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal();}
 $('#hallTime').addEventListener('change',e=>{S.hallTime=e.target.value;renderHall();});
 
 function showLogin(){$('#app').classList.add('hidden');$('#loginView').classList.remove('hidden');clearInterval(S._poll);}
-async function showApp(){$('#loginView').classList.add('hidden');$('#app').classList.remove('hidden');await load();clearInterval(S._poll);S._poll=setInterval(()=>load(true),30000);}
+async function showApp(){$('#who').textContent=S.user?S.user.name:'';$('#loginView').classList.add('hidden');$('#app').classList.remove('hidden');await load();clearInterval(S._poll);S._poll=setInterval(()=>load(true),30000);}
 $('#loginForm').addEventListener('submit',async e=>{
-  e.preventDefault();const d=await api('/api/admin/login',{method:'POST',body:{password:e.target.password.value.trim()}}).catch(()=>({}));
-  if(d.ok){e.target.reset();$('#loginErr').textContent='';const me=await api('/api/admin/me');S.hours=me.hours||2;showApp();}
-  else $('#loginErr').textContent=d.status===429?'Слишком много попыток, подождите 15 минут':'Неверный пароль';
+  e.preventDefault();const d=await api('/api/admin/login',{method:'POST',body:{login:e.target.login.value.trim().toLowerCase(),password:e.target.password.value.trim()}}).catch(()=>({}));
+  if(d.ok){e.target.reset();$('#loginErr').textContent='';const me=await api('/api/admin/me');S.hours=me.hours||2;S.user=me.user;showApp();}
+  else $('#loginErr').textContent=d.status===429?'Слишком много попыток, подождите 15 минут':'Неверный логин или пароль';
 });
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('#app').classList.contains('hidden'))load(true);});
-(async()=>{try{const me=await api('/api/admin/me');if(me.ok){S.hours=me.hours||2;showApp();}}catch(_){}})();
+(async()=>{try{const me=await api('/api/admin/me');if(me.ok){S.hours=me.hours||2;S.user=me.user;showApp();}}catch(_){}})();
 </script>
 </body>
 </html>

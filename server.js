@@ -83,25 +83,27 @@ const server = http.createServer(async (req, res) => {
       if (url.pathname === '/api/admin/login' && req.method === 'POST') {
         if (limited(ip, 'l', 10, 15 * 60 * 1000)) return send(res, 429, { ok: false, errors: ['rate'] }, undefined, noStore);
         const body = await readJson(req);
-        if (!auth.checkPassword(body.password)) return send(res, 401, { ok: false, errors: ['password'] }, undefined, noStore);
-        return send(res, 200, { ok: true }, undefined, { ...noStore, 'Set-Cookie': auth.makeCookie(secure) });
+        const user = auth.login(body.login, body.password);
+        if (!user) return send(res, 401, { ok: false, errors: ['password'] }, undefined, noStore);
+        return send(res, 200, { ok: true, name: user.name }, undefined, { ...noStore, 'Set-Cookie': auth.makeCookie(user, secure) });
       }
       if (url.pathname === '/api/admin/logout' && req.method === 'POST') {
         return send(res, 200, { ok: true }, undefined, { ...noStore, 'Set-Cookie': auth.clearCookie(secure) });
       }
-      if (!auth.isAuthed(req)) return send(res, 401, { ok: false, errors: ['auth'] }, undefined, noStore);
-      if (url.pathname === '/api/admin/me') return send(res, 200, { ok: true, hours: +process.env.BOOKING_HOURS || 2 }, undefined, noStore);
+      const user = auth.current(req);
+      if (!user) return send(res, 401, { ok: false, errors: ['auth'] }, undefined, noStore);
+      if (url.pathname === '/api/admin/me') return send(res, 200, { ok: true, user, hours: +process.env.BOOKING_HOURS || 2 }, undefined, noStore);
       if (url.pathname === '/api/admin/bookings' && req.method === 'GET') {
         const from = url.searchParams.get('from'), to = url.searchParams.get('to');
         return send(res, 200, { ok: true, bookings: bookings.list(isoDate(from) ? from : null, isoDate(to) ? to : null) }, undefined, noStore);
       }
       if (url.pathname === '/api/admin/bookings' && req.method === 'POST') {
-        const r = bookings.staffCreate(await readJson(req));
+        const r = bookings.staffCreate(await readJson(req), user);
         return send(res, r.ok ? 200 : 400, r, undefined, noStore);
       }
       const m = url.pathname.match(/^\/api\/admin\/bookings\/([a-z0-9]+)$/);
       if (m && req.method === 'PATCH') {
-        const r = bookings.update(m[1], await readJson(req));
+        const r = bookings.update(m[1], await readJson(req), user);
         return send(res, r.ok ? 200 : (r.errors[0] === 'not_found' ? 404 : 400), r, undefined, noStore);
       }
       return send(res, 404, { ok: false, error: 'not found' }, undefined, noStore);
@@ -110,7 +112,7 @@ const server = http.createServer(async (req, res) => {
     if (url.pathname === '/api/health') {
       const m = await getMenu();
       return send(res, 200, { ok: true, menu: m.source, menuInfo: m.info || null, menuError: m.error || null,
-        telegram: !!(process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_CHAT_ID), admin: (process.env.ADMIN_PASSWORD || '').length >= 6 });
+        telegram: !!(process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_CHAT_ID), admin: !!process.env.ADMIN_SECRET, staff: require('./lib/users').list().length });
     }
     if (url.pathname.startsWith('/api/')) return send(res, 404, { error: 'not found' });
     if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, 'Method not allowed', 'text/plain');
