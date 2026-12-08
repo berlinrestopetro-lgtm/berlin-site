@@ -121,6 +121,11 @@ cat > /etc/cron.daily/berlin-backup <<'BAK'
 SRC=/opt/berlin-site/data/bookings.jsonl
 [ -f "$SRC" ] && cp "$SRC" "/var/backups/berlin/bookings-$(date +%F).jsonl"
 find /var/backups/berlin -name 'bookings-*.jsonl' -mtime +90 -delete
+# заявки старше 12 месяцев удаляются (см. /privacy.html)
+[ -f "$SRC" ] && /usr/bin/node -e '
+const fs=require("fs"),f=process.argv[1],lim=Date.now()-365*864e5;
+const keep=fs.readFileSync(f,"utf8").split("\n").filter(l=>{if(!l.trim())return false;try{return Date.parse(JSON.parse(l).createdAt)>=lim}catch{return true}});
+fs.writeFileSync(f,keep.length?keep.join("\n")+"\n":"");' "$SRC"
 BAK
 chmod 755 /etc/cron.daily/berlin-backup
 

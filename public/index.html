@@ -233,7 +233,7 @@ header.site .wrap{display:flex;align-items:center;justify-content:space-between;
   <div style="display:flex;flex-direction:column;gap:16px"><span class="eyebrow" style="color:var(--red-t)">О РЕСТОРАНЕ</span><h2 class="disp" style="font-size:46px">Здесь вас знают по имени</h2><p style="margin:0;font-size:17px;line-height:1.55;color:#3D3731">Berlin — ресторан с пивной культурой на первом этаже гостиницы «Кызылжар». Окна в парк, своя кухня, пиво из Европы и команда, которую гости называют по именам.</p><a href="#about" class="btn btn-ink" style="align-self:flex-start">Подробнее о нас →</a></div>
   <div class="ab4" id="teamHome"></div>
  </section>
- <footer style="margin-top:40px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px;color:var(--muted)"><span>Berlin · сыра мейрамханасы · beer restaurant</span><span style="display:flex;gap:16px"><a href="https://www.instagram.com/berlin_restpetro" target="_blank" rel="noopener">Instagram</a><a href="#owner">Вход для владельца</a></span></footer>
+ <footer style="margin-top:40px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px;color:var(--muted)"><span>Berlin · сыра мейрамханасы · beer restaurant</span><span style="display:flex;gap:16px"><a href="https://www.instagram.com/berlin_restpetro" target="_blank" rel="noopener">Instagram</a><a href="/privacy.html">Политика конфиденциальности</a></span></footer>
 </main></section>
 
 <!-- MENU -->
@@ -459,7 +459,7 @@ function openBookingForm(){
    <label style="font-weight:800;font-size:14px">Телефон (WhatsApp)<input name="phone" type="tel" autocomplete="tel" required placeholder="+7 7__ ___ __ __" maxlength="20" style="${inp}"></label>
    <label style="font-weight:800;font-size:14px">Комментарий<input name="comment" maxlength="300" placeholder="день рождения, детский стул…" style="${inp}"></label>
    <input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
-   <label style="display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--muted)"><input type="checkbox" name="consent" style="width:20px;height:20px;margin:0;flex:none"> Согласен(на) на обработку персональных данных для подтверждения брони</label>
+   <label style="display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--muted)"><input type="checkbox" name="consent" style="width:20px;height:20px;margin:0;flex:none"> <span>Согласен(на) на обработку персональных данных для подтверждения брони — <a href="/privacy.html" target="_blank" rel="noopener">политика</a></span></label>
    <p id="bkErr" role="alert" style="margin:0;color:var(--red-t);font-weight:700;font-size:14px"></p>
    <button type="submit" class="btn btn-red" style="width:100%">Отправить в WhatsApp</button>
    <button type="button" class="btn btn-line" data-close style="width:100%">Отмена</button>
