@@ -52,6 +52,17 @@ TELEGRAM_CHAT_ID=
 ENV
   unset IIKO_KEY
 fi
+if ! grep -q '^IIKO_APP_ID=.' "$DIR/.env"; then
+  echo
+  echo "Данные приложения с портала api.iiko.help (если их пока нет — просто нажмите Enter два раза)."
+  read -rp "appId: " APP_ID < /dev/tty
+  read -rsp "clientSecret (символы не видны): " APP_SECRET < /dev/tty; echo
+  if [ -n "$APP_ID" ] && [ -n "$APP_SECRET" ]; then
+    sed -i '/^IIKO_APP_ID=/d;/^IIKO_CLIENT_SECRET=/d' "$DIR/.env"
+    printf 'IIKO_APP_ID=%s\nIIKO_CLIENT_SECRET=%s\n' "$APP_ID" "$APP_SECRET" >> "$DIR/.env"
+  fi
+  unset APP_ID APP_SECRET
+fi
 chown -R "$APP_USER:$APP_USER" "$DIR"
 chmod 600 "$DIR/.env"
 

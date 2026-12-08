@@ -22,6 +22,7 @@ node server.js           # сайт откроется на http://localhost:300
 | Переменная | Что это |
 |---|---|
 | `IIKO_API_LOGIN` | API-ключ из iikoWeb → Интеграции → «Сайт Berlin» |
+| `IIKO_APP_ID`, `IIKO_CLIENT_SECRET` | данные приложения с портала разработчика iiko (api.iiko.help). Нужны для новой схемы авторизации `/api/v2/access_token`; без них используется старая `/api/1/access_token` |
 | `IIKO_API_URL` | адрес API iiko, по умолчанию `https://api-ru.iiko.services` |
 | `TELEGRAM_BOT_TOKEN` | необязательно: токен бота от @BotFather, если нужна копия броней в Telegram |
 | `TELEGRAM_CHAT_ID` | чат или группа администраторов, куда приходят брони |
