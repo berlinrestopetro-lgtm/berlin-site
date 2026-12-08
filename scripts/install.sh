@@ -36,6 +36,7 @@ fi
 fi
 
 echo "== 4/6 Код сайта"
+git config --global --get-all safe.directory 2>/dev/null | grep -qx "$DIR" || git config --global --add safe.directory "$DIR"
 id "$APP_USER" >/dev/null 2>&1 || useradd --system --home "$DIR" --shell /usr/sbin/nologin "$APP_USER"
 if [ -d "$DIR/.git" ]; then git -C "$DIR" pull --ff-only; else git clone "$REPO" "$DIR"; fi
 mkdir -p "$DIR/data"
@@ -107,6 +108,7 @@ systemctl restart caddy
 cat > /usr/local/bin/berlin-update <<'UPD'
 #!/usr/bin/env bash
 set -e
+git config --global --get-all safe.directory 2>/dev/null | grep -qx /opt/berlin-site || git config --global --add safe.directory /opt/berlin-site
 git -C /opt/berlin-site pull --ff-only
 exec bash /opt/berlin-site/scripts/install.sh --update
 UPD
