@@ -21,6 +21,7 @@ const shape = (o, d = 0) => {
     console.log('Структура ответа v3:', JSON.stringify(shape(d)).slice(0, 1500));
   }
   const p = await iiko.products(orgId);
+  if (p.firstPageKeys) console.log('Поля ответа v2:', p.firstPageKeys.join(', '), '| страниц:', p.pages);
   console.log('Источник:', p.via, '| позиций:', p.list.length, '| с ценой:', p.list.filter(x => x.price != null).length);
   console.log('Примеры:', p.list.slice(0, 5).map(x => `${x.name} — ${x.price}`).join('; '));
   const names = new Set(p.list.map(x => norm(x.name)));
