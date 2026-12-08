@@ -40,12 +40,12 @@ a{color:inherit}
 .sum{font-size:14px;color:var(--muted);font-weight:700;margin:2px 2px 10px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .card{background:#fff;border-radius:20px;padding:14px;margin-bottom:10px;display:flex;flex-direction:column;gap:10px;border:2px solid transparent}
 .card.st-new{border-color:var(--red)}
-.card.st-cancelled,.card.st-noshow{opacity:.55}
+.card.st-cancelled,.card.st-noshow,.card.st-left{opacity:.6}
 .row1{display:flex;align-items:center;gap:10px}
 .time{font-family:'Arian AMU';font-size:28px;line-height:1}
 .tbl{padding:4px 10px;border-radius:10px;background:var(--cream);font-weight:800;font-size:14px}
 .badge{margin-left:auto;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:800;white-space:nowrap}
-.b-new{background:var(--red);color:#fff}.b-confirmed{background:#DCE6F7;color:#1E3D7A}.b-came{background:#D6EBD9;color:#1F4D27}.b-cancelled,.b-noshow{background:#EEE;color:#555}
+.b-left{background:#EFE7DC;color:#5A544C}.b-new{background:var(--red);color:#fff}.b-confirmed{background:#DCE6F7;color:#1E3D7A}.b-came{background:#D6EBD9;color:#1F4D27}.b-cancelled,.b-noshow{background:#EEE;color:#555}
 .who{font-weight:800;font-size:16px}
 .meta{font-size:13px;color:var(--muted);display:flex;gap:10px;flex-wrap:wrap}
 .cm{font-size:14px;background:var(--paper);border-radius:12px;padding:8px 10px}
@@ -138,7 +138,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const tablesFor=date=>hallFor(date).tables.map(t=>[t[0],t[6]]).concat([VIP]);
 const tname=t=>!t?'Без стола':t==='vip'?'VIP':'№'+t;
 const TIMES=[];for(let m=10*60;m<=24*60+30;m+=30){const h=Math.floor(m/60)%24;TIMES.push(String(h).padStart(2,'0')+':'+String(m%60).padStart(2,'0'));}
-const STATUS={new:'Новая',confirmed:'Подтверждена',came:'Пришли',cancelled:'Отменена',noshow:'Не пришли'};
+const STATUS={new:'Новая',confirmed:'Подтверждена',came:'Пришли',left:'Ушли',cancelled:'Отменена',noshow:'Не пришли'};
 const SRC={site:'Сайт',phone:'Телефон',walkin:'Без брони'};
 const DOW=['вс','пн','вт','ср','чт','пт','сб'];
 const pad=n=>String(n).padStart(2,'0');
@@ -169,7 +169,8 @@ function actions(b){
   let main='';
   if(b.status==='new') main=A('confirmed','Подтвердить','btn-red')+A('cancelled','Отменить','btn-line');
   else if(b.status==='confirmed') main=A('came','Пришли','btn-green')+A('noshow','Не пришли','btn-line')+A('cancelled','Отменить','btn-line');
-  else if(b.status==='came') main=A('confirmed','Вернуть','btn-line');
+  else if(b.status==='came') main=A('left','Ушли — освободить стол','btn-ink')+A('confirmed','Вернуть','btn-line');
+  else if(b.status==='left') main=A('came','Ещё сидят','btn-line');
   else main=A('confirmed','Восстановить','btn-line');
   return main+tel+`<button class="btn btn-line" data-edit="${b.id}">Изменить</button>`;
 }
@@ -221,7 +222,7 @@ function renderHall(){
   $('#hall').innerHTML=`<div class="plan2" style="aspect-ratio:${L.w}/${L.h}">${hallDecoHtml(L)}${tables}</div>
     <button class="pt vipbtn ${v.c}" data-hall="vip"><b>VIP-комната</b><span style="display:flex;flex-direction:column;align-items:flex-end">${v.h.replace(/<small>10 м<\/small>/,'<small>свободна · до 10 гостей</small>')}</span></button>
     ${loose.length?`<div style="margin-top:12px"><div style="font-weight:800;margin-bottom:6px">Брони без стола${all?'':' на это время'}: ${loose.length}</div>${loose.map(x=>`<div class="card st-${x.status}" style="padding:10px;gap:6px;margin-bottom:6px"><div class="row1"><span class="time" style="font-size:20px">${esc(x.time)}</span><span class="who" style="font-size:14px">${esc(x.name)} · ${esc(x.guests)} гост.</span><button class="btn btn-red" data-edit="${x.id}" style="margin-left:auto;min-height:36px;font-size:12px">Назначить стол</button></div>${x.table?`<div class="warn">Стола №${esc(x.table)} нет в схеме на этот день</div>`:''}</div>`).join('')}</div>`:''}
-    <div class="legend"><span><i style="background:#F3E9DE"></i>свободен</span><span><i style="background:var(--red)"></i>новая бронь</span><span><i style="background:#3A332E"></i>забронирован</span><span><i style="background:var(--green)"></i>гости пришли</span></div>`;
+    <div class="legend"><span><i style="background:#F3E9DE"></i>свободен</span><span><i style="background:var(--red)"></i>новая бронь</span><span><i style="background:#3A332E"></i>забронирован</span><span><i style="background:var(--green)"></i>гости пришли</span></div><p style="font-size:12px;color:var(--muted);margin:8px 0 0">Когда гости уходят, нажмите «Ушли — освободить стол» в их брони: стол станет свободным, бронь останется в журнале.</p>`;
 }
 
 function render(){renderDays(); if(S.tab==='list') renderList(); else renderHall();}
