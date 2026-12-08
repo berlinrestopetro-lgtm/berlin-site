@@ -85,7 +85,7 @@ a{color:inherit}
  <img src="/img/logoRed.png" alt="BERLIN">
  <h1 class="disp" style="font-size:30px">Журнал броней</h1>
  <form id="loginForm" style="display:flex;flex-direction:column;gap:10px">
-  <input type="password" name="password" autocomplete="current-password" placeholder="Пароль" required style="min-height:52px;border-radius:14px;border:1.5px solid var(--line);padding:0 14px;font-size:17px">
+  <input type="password" name="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Пароль" required style="min-height:52px;border-radius:14px;border:1.5px solid var(--line);padding:0 14px;font-size:17px">
   <p class="err" id="loginErr"></p>
   <button class="btn btn-red" style="min-height:52px;font-size:16px">Войти</button>
  </form>
@@ -256,7 +256,7 @@ $('#hallTime').addEventListener('change',e=>{S.hallTime=e.target.value;renderHal
 function showLogin(){$('#app').classList.add('hidden');$('#loginView').classList.remove('hidden');clearInterval(S._poll);}
 async function showApp(){$('#loginView').classList.add('hidden');$('#app').classList.remove('hidden');await load();clearInterval(S._poll);S._poll=setInterval(()=>load(true),30000);}
 $('#loginForm').addEventListener('submit',async e=>{
-  e.preventDefault();const d=await api('/api/admin/login',{method:'POST',body:{password:e.target.password.value}}).catch(()=>({}));
+  e.preventDefault();const d=await api('/api/admin/login',{method:'POST',body:{password:e.target.password.value.trim()}}).catch(()=>({}));
   if(d.ok){e.target.reset();$('#loginErr').textContent='';const me=await api('/api/admin/me');S.hours=me.hours||2;showApp();}
   else $('#loginErr').textContent=d.status===429?'Слишком много попыток, подождите 15 минут':'Неверный пароль';
 });
