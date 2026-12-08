@@ -24,9 +24,25 @@ const shape = (o, d = 0) => {
   if (p.firstPageKeys) console.log('Поля ответа v2:', p.firstPageKeys.join(', '), '| страниц:', p.pages);
   console.log('Источник:', p.via, '| позиций:', p.list.length, '| с ценой:', p.list.filter(x => x.price != null).length);
   console.log('Примеры:', p.list.slice(0, 5).map(x => `${x.name} — ${x.price}`).join('; '));
-  const names = new Set(p.list.map(x => norm(x.name)));
-  const miss = local.items.filter(i => !names.has(norm(i.name)));
-  console.log(`Совпало с меню сайта: ${local.items.length - miss.length} из ${local.items.length}`);
-  if (miss.length) console.log('Нет в iiko (первые 15):', miss.slice(0, 15).map(i => i.name).join('; '));
+  const { matcher, words } = require('../lib/menu');
+  const find = matcher(p.list);
+  const priced = p.list.filter(x => x.price > 0);
+  const miss = [], fuzzy = [];
+  for (const i of local.items) {
+    const m = find(i.name);
+    if (!m) miss.push(i);
+    else if (norm(m.name) !== norm(i.name)) fuzzy.push(`${i.name} → ${m.name} (${m.price})`);
+  }
+  console.log(`Совпало с меню сайта: ${local.items.length - miss.length} из ${local.items.length} (позиций iiko с ценой > 0: ${priced.length})`);
+  if (fuzzy.length) console.log(`\nСовпали по словам (проверить): ${fuzzy.length}\n  ` + fuzzy.join('\n  '));
+  if (miss.length) {
+    console.log(`\nНе найдены в iiko: ${miss.length}`);
+    for (const i of miss) {
+      const w = words(i.name);
+      const best = priced.map(x => { const xw = new Set(words(x.name)); return [w.filter(t => xw.has(t) || [...xw].some(y => y.startsWith(t.slice(0, 5)) && t.length > 4)).length, x]; })
+        .filter(r => r[0] > 0).sort((a, b) => b[0] - a[0]).slice(0, 2).map(r => r[1].name);
+      console.log(`  ${i.name}` + (best.length ? `  ≈ ${best.join(' / ')}` : ''));
+    }
+  }
   try { const s = await iiko.stopList(orgId); console.log('Стоп-лист: позиций', s.size); } catch (e) { console.log('Стоп-лист: ошибка', e.message); }
 })().catch(e => { console.error('ОШИБКА:', e.message); process.exit(1); });
