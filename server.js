@@ -1,0 +1,84 @@
+// Berlin restaurant site — stage 1 server. No dependencies, Node 20+.
+// Run: node server.js   (settings in .env, see .env.example)
+const http = require('node:http');
+const fs = require('node:fs');
+const path = require('node:path');
+require('./lib/env').loadEnv();
+const { getMenu } = require('./lib/menu');
+const bookings = require('./lib/bookings');
+
+const PORT = +process.env.PORT || 3000;
+const PUBLIC = path.join(__dirname, 'public');
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json; charset=utf-8', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml',
+  '.webp': 'image/webp', '.ttf': 'font/ttf', '.ico': 'image/x-icon', '.txt': 'text/plain; charset=utf-8' };
+
+function send(res, status, body, type = 'application/json; charset=utf-8', extra = {}) {
+  const data = typeof body === 'string' || Buffer.isBuffer(body) ? body : JSON.stringify(body);
+  res.writeHead(status, { 'Content-Type': type, 'X-Content-Type-Options': 'nosniff', ...extra });
+  res.end(data);
+}
+
+// Simple per-IP limit for booking requests: 5 per 10 minutes.
+const hits = new Map();
+function limited(ip) {
+  const now = Date.now();
+  const list = (hits.get(ip) || []).filter(t => now - t < 10 * 60 * 1000);
+  list.push(now);
+  hits.set(ip, list);
+  return list.length > 5;
+}
+
+function readJson(req, max = 10000) {
+  return new Promise((resolve, reject) => {
+    let size = 0, chunks = [];
+    req.on('data', c => { size += c.length; if (size > max) { reject(new Error('too large')); req.destroy(); } else chunks.push(c); });
+    req.on('end', () => { try { resolve(JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}')); } catch { reject(new Error('bad json')); } });
+    req.on('error', reject);
+  });
+}
+
+function serveStatic(req, res, urlPath) {
+  let p = decodeURIComponent(urlPath);
+  if (p === '/') p = '/index.html';
+  const file = path.normalize(path.join(PUBLIC, p));
+  if (!file.startsWith(PUBLIC)) return send(res, 403, 'Forbidden', 'text/plain');
+  fs.stat(file, (err, st) => {
+    if (err || !st.isFile()) return send(res, 404, 'Not found', 'text/plain; charset=utf-8');
+    const ext = path.extname(file).toLowerCase();
+    const cache = ext === '.html' ? 'no-cache' : 'public, max-age=604800';
+    res.writeHead(200, { 'Content-Type': TYPES[ext] || 'application/octet-stream', 'Cache-Control': cache, 'X-Content-Type-Options': 'nosniff' });
+    fs.createReadStream(file).pipe(res);
+  });
+}
+
+const server = http.createServer(async (req, res) => {
+  const url = new URL(req.url, 'http://localhost');
+  const ip = (req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
+  try {
+    if (url.pathname === '/api/menu' && req.method === 'GET') {
+      const m = await getMenu();
+      return send(res, 200, { source: m.source, updatedAt: new Date(m.at).toISOString(), ...m.menu }, undefined, { 'Cache-Control': 'public, max-age=60' });
+    }
+    if (url.pathname === '/api/booking' && req.method === 'POST') {
+      if (limited(ip)) return send(res, 429, { ok: false, errors: ['rate'] });
+      const body = await readJson(req);
+      if (body.website) return send(res, 200, { ok: true }); // honeypot field, filled only by bots
+      const r = await bookings.create(body, { ip });
+      return send(res, r.ok ? 200 : 400, r);
+    }
+    if (url.pathname === '/api/health') {
+      const m = await getMenu();
+      return send(res, 200, { ok: true, menu: m.source, menuInfo: m.info || null, menuError: m.error || null,
+        telegram: !!(process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_CHAT_ID) });
+    }
+    if (url.pathname.startsWith('/api/')) return send(res, 404, { error: 'not found' });
+    if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, 'Method not allowed', 'text/plain');
+    return serveStatic(req, res, url.pathname);
+  } catch (e) {
+    console.error('[server]', e);
+    return send(res, 500, { ok: false, error: 'server' });
+  }
+});
+
+server.listen(PORT, () => console.log(`Berlin site: http://localhost:${PORT}`));
