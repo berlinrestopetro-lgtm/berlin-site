@@ -25,18 +25,23 @@ const shape = (o, d = 0) => {
   console.log('Источник:', p.via, '| позиций:', p.list.length, '| с ценой:', p.list.filter(x => x.price != null).length);
   console.log('Примеры:', p.list.slice(0, 5).map(x => `${x.name} — ${x.price}`).join('; '));
   const { matcher, words } = require('../lib/menu');
-  const find = matcher(p.list);
+  const find = matcher(p.list, local.cats);
+  const bar = new Set(local.cats.filter(c => c.g === 'b').map(c => c.id));
+  const diff = [];
   const priced = p.list.filter(x => x.price > 0);
   const miss = [], fuzzy = [];
   for (const i of local.items) {
-    const m = find(i.name);
-    if (!m) miss.push(i);
+    const m = find(i);
+    if (!m) { if (!bar.has(i.cat)) miss.push(i); continue; }
+    if (m.price !== i.price) diff.push(`${i.name}: на сайте было ${i.price}, в iiko ${m.price}`);
     else if (norm(m.name) !== norm(i.name)) fuzzy.push(`${i.name} → ${m.name} (${m.price})`);
   }
-  console.log(`Совпало с меню сайта: ${local.items.length - miss.length} из ${local.items.length} (позиций iiko с ценой > 0: ${priced.length})`);
+  const kitchen = local.items.filter(i => !bar.has(i.cat)).length;
+  console.log(`Кухня: совпало ${kitchen - miss.length} из ${kitchen}. Бар берёт цены из файла меню (кроме позиций в data/iiko-map.json).`);
+  if (diff.length) console.log(`\nЦена изменится: ${diff.length}\n  ` + diff.join('\n  '));
   if (fuzzy.length) console.log(`\nСовпали по словам (проверить): ${fuzzy.length}\n  ` + fuzzy.join('\n  '));
   if (miss.length) {
-    console.log(`\nНе найдены в iiko: ${miss.length}`);
+    console.log(`\nКухня, не найдены в iiko: ${miss.length}`);
     for (const i of miss) {
       const w = words(i.name);
       const best = priced.map(x => { const xw = new Set(words(x.name)); return [w.filter(t => xw.has(t) || [...xw].some(y => y.startsWith(t.slice(0, 5)) && t.length > 4)).length, x]; })
