@@ -192,20 +192,35 @@ function histHtml(b){const h=b.history||[];if(!h.length)return '';const last=h[h
   return `<details class="hist"><summary>${esc(last.by)} ${esc(last.text)} · ${hm(last.at)}${h.length>1?` <u>история (${h.length})</u>`:''}</summary>${h.slice().reverse().map(x=>`<div>${hm(x.at)} — <b>${esc(x.by)}</b> ${esc(x.text)}</div>`).join('')}</details>`;}
 function plural(n,a,b,c){n=Math.abs(n)%100;const n1=n%10;if(n>10&&n<20)return c;if(n1>1&&n1<5)return b;if(n1===1)return a;return c;}
 
-function hallBooking(id){const t=toMin(S.hallTime);return S.list.find(x=>x.date===S.day&&x.table===id&&['new','confirmed','came'].includes(x.status)&&Math.abs(toMin(x.time)-t)<S.hours*60);}
+const ACTIVE=['new','confirmed','came'];
+function dayBookings(){return S.list.filter(x=>x.date===S.day&&ACTIVE.includes(x.status)).sort((a,b)=>toMin(a.time)-toMin(b.time));}
+function hallBooking(id){if(S.hallTime==='all')return null;const t=toMin(S.hallTime);return dayBookings().find(x=>x.table===id&&Math.abs(toMin(x.time)-t)<S.hours*60);}
+function defaultHallTime(){
+  if(S.day!==iso(new Date())) return 'all';
+  const now=new Date(),m=now.getHours()*60+now.getMinutes(),mm=now.getHours()<6?m+1440:m;
+  if(mm<10*60||mm>25*60) return 'all';
+  return TIMES.find(t=>toMin(t)>=mm-15)||'all';
+}
 function renderHall(){
-  if(!S.hallTime){const now=new Date(),m=now.getHours()*60+now.getMinutes();S.hallTime=TIMES.find(t=>toMin(t)>=Math.max(m,12*60)-15)||'19:00';}
-  $('#hallTime').innerHTML=TIMES.map(t=>`<option ${t===S.hallTime?'selected':''}>${t}</option>`).join('');
-  const wk=hallFor(S.day)===HALLS.weekend;
-  $('#hallNote').textContent=(wk?'расстановка пт/сб · ':'')+`стол занят ${S.hours} ч после брони`;
+  if(!S.hallTime||S._hallDay!==S.day){S.hallTime=defaultHallTime();S._hallDay=S.day;}
+  $('#hallTime').innerHTML=`<option value="all" ${S.hallTime==='all'?'selected':''}>Весь день</option>`+TIMES.map(t=>`<option ${t===S.hallTime?'selected':''}>${t}</option>`).join('');
+  const L=hallFor(S.day), wk=L===HALLS.weekend, all=S.hallTime==='all', day=dayBookings();
+  $('#hallNote').textContent=(wk?'расстановка пт/сб · ':'')+(all?'все брони дня':`стол занят ${S.hours} ч после брони`);
   const cls=b=>b?(b.status==='new'?'new':b.status==='came'?'came':'busy'):'';
   const first=n=>esc(String(n||'').split(' ')[0]);
-  const L=hallFor(S.day);
-  const tables=L.tables.map(t=>{const [id,x,y,w,h,k,seats,win]=t,b=hallBooking(id);
-    return `<button class="pt ${cls(b)} ${win?'win':''}" data-hall="${id}" style="${hallPos(L,t)}" aria-label="Стол ${id}${b?', '+esc(b.time+' '+b.name):', свободен'}"><b>${id}</b>${b?`<small>${esc(b.time)}</small><small>${first(b.name)}</small>`:`<small>${seats} м</small>`}</button>`;}).join('');
-  const vb=hallBooking('vip');
+  const cell=(id,seats)=>{
+    if(all){const bs=day.filter(x=>x.table===id);if(!bs.length)return {c:'',h:`<small>${seats} м</small>`};
+      return {c:bs.some(x=>x.status==='new')?'new':'busy',h:`<small>${bs.map(x=>x.time).join(' ')}</small>${bs.length===1?`<small>${first(bs[0].name)}</small>`:''}`};}
+    const b=hallBooking(id);return {c:cls(b),h:b?`<small>${esc(b.time)}</small><small>${first(b.name)}</small>`:`<small>${seats} м</small>`};
+  };
+  const tables=L.tables.map(t=>{const [id,x,y,w,h,k,seats,win]=t,c=cell(id,seats);
+    return `<button class="pt ${c.c} ${win?'win':''}" data-hall="${id}" style="${hallPos(L,t)}" aria-label="Стол ${id}"><b>${id}</b>${c.h}</button>`;}).join('');
+  const v=cell('vip',10);
+  const known=new Set(L.tables.map(t=>t[0]).concat(['vip']));
+  const loose=day.filter(x=>!x.table||!known.has(x.table)).filter(x=>all||Math.abs(toMin(x.time)-toMin(S.hallTime))<S.hours*60);
   $('#hall').innerHTML=`<div class="plan2" style="aspect-ratio:${L.w}/${L.h}">${hallDecoHtml(L)}${tables}</div>
-    <button class="pt vipbtn ${cls(vb)}" data-hall="vip"><b>VIP-комната</b><small>${vb?esc(vb.time+' · '+vb.name+' · '+vb.guests+' гост.'):'свободна · до 10 гостей'}</small></button>
+    <button class="pt vipbtn ${v.c}" data-hall="vip"><b>VIP-комната</b><span style="display:flex;flex-direction:column;align-items:flex-end">${v.h.replace(/<small>10 м<\/small>/,'<small>свободна · до 10 гостей</small>')}</span></button>
+    ${loose.length?`<div style="margin-top:12px"><div style="font-weight:800;margin-bottom:6px">Брони без стола${all?'':' на это время'}: ${loose.length}</div>${loose.map(x=>`<div class="card st-${x.status}" style="padding:10px;gap:6px;margin-bottom:6px"><div class="row1"><span class="time" style="font-size:20px">${esc(x.time)}</span><span class="who" style="font-size:14px">${esc(x.name)} · ${esc(x.guests)} гост.</span><button class="btn btn-red" data-edit="${x.id}" style="margin-left:auto;min-height:36px;font-size:12px">Назначить стол</button></div>${x.table?`<div class="warn">Стола №${esc(x.table)} нет в схеме на этот день</div>`:''}</div>`).join('')}</div>`:''}
     <div class="legend"><span><i style="background:#F3E9DE"></i>свободен</span><span><i style="background:var(--red)"></i>новая бронь</span><span><i style="background:#3A332E"></i>забронирован</span><span><i style="background:var(--green)"></i>гости пришли</span></div>`;
 }
 
@@ -226,7 +241,7 @@ async function load(quiet){
 
 // --- форма брони ---
 function openForm(b,preset={}){
-  const isNew=!b; b=b||{date:S.day,time:preset.time||S.hallTime||'19:00',guests:2,table:preset.table||'',name:'',phone:'',comment:'',source:'phone'};
+  const isNew=!b; b=b||{date:S.day,time:preset.time||(S.hallTime&&S.hallTime!=='all'?S.hallTime:'19:00'),guests:2,table:preset.table||'',name:'',phone:'',comment:'',source:'phone'};
   const dayOpts=days().slice(1).map(d=>`<option value="${iso(d)}" ${iso(d)===b.date?'selected':''}>${dayLabel(d)}, ${d.getDate()}.${pad(d.getMonth()+1)}</option>`).join('');
   const timeOpts=TIMES.map(t=>`<option ${t===b.time?'selected':''}>${t}</option>`).join('');
   const tblOpts=`<option value="">Без стола</option>`+tablesFor(b.date).map(([id,s])=>`<option value="${id}" ${id===b.table?'selected':''}>${tname(id)} · ${s} мест</option>`).join('');
@@ -262,7 +277,7 @@ function closeModal(){$('#modal').classList.remove('on');}
 document.addEventListener('click',async e=>{
   const t=e.target.closest('button,[data-close]'); if(!t) return;
   if(t.dataset.close!==undefined||t.id==='modal'){closeModal();return;}
-  if(t.dataset.day){S.day=t.dataset.day;render();return;}
+  if(t.dataset.day){S.day=t.dataset.day;S.hallTime=null;render();return;}
   if(t.dataset.tab){S.tab=t.dataset.tab;document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===t));$('#listView').classList.toggle('hidden',S.tab!=='list');$('#hallView').classList.toggle('hidden',S.tab!=='hall');render();return;}
   if(t.dataset.act){
     t.disabled=true;
@@ -272,6 +287,9 @@ document.addEventListener('click',async e=>{
   }
   if(t.dataset.edit){openForm(S.list.find(b=>b.id===t.dataset.edit));return;}
   if(t.dataset.hall){
+    if(S.hallTime==='all'){const bs=dayBookings().filter(x=>x.table===t.dataset.hall);
+      if(bs.length===1){openForm(bs[0]);return;} if(bs.length>1){S.hallTime=bs[0].time;renderHall();toast('Показано время первой брони за этим столом');return;}
+      openForm(null,{table:t.dataset.hall,time:'19:00'});return;}
     const b=hallBooking(t.dataset.hall);
     if(b){openForm(b);} else openForm(null,{table:t.dataset.hall,time:S.hallTime});
     return;
