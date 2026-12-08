@@ -69,6 +69,21 @@ if [ "$UPDATE" = 0 ] && ! grep -q '^IIKO_APP_ID=.' "$DIR/.env"; then
   fi
   unset APP_ID APP_SECRET
 fi
+# Пароль журнала броней (berlinrest.kz/admin.html)
+NEW_ADMIN_PASS=""
+if ! grep -q '^ADMIN_PASSWORD=.' "$DIR/.env"; then
+  echo
+  echo "Придумайте пароль для журнала броней (не короче 8 символов). Символы не видны."
+  echo "Если просто нажать Enter, пароль будет создан автоматически."
+  read -rsp "Пароль: " NEW_ADMIN_PASS < /dev/tty || true; echo
+  if [ ${#NEW_ADMIN_PASS} -lt 8 ]; then NEW_ADMIN_PASS="$(head -c 400 /dev/urandom | LC_ALL=C tr -dc 'A-HJ-NP-Za-km-z2-9' | cut -c1-10)"; SHOW_PASS=1; fi
+  sed -i '/^ADMIN_PASSWORD=/d' "$DIR/.env"
+  printf 'ADMIN_PASSWORD=%s\n' "$NEW_ADMIN_PASS" >> "$DIR/.env"
+fi
+if ! grep -q '^ADMIN_SECRET=.' "$DIR/.env"; then
+  sed -i '/^ADMIN_SECRET=/d' "$DIR/.env"
+  printf 'ADMIN_SECRET=%s\n' "$(head -c 32 /dev/urandom | base64 | tr -d '/+=\n')" >> "$DIR/.env"
+fi
 chown -R "$APP_USER:$APP_USER" "$DIR"
 chmod 600 "$DIR/.env"
 
@@ -85,6 +100,7 @@ ExecStart=/usr/bin/node server.js
 Restart=always
 RestartSec=3
 Environment=NODE_ENV=production
+Environment=TZ=Asia/Almaty
 
 [Install]
 WantedBy=multi-user.target
@@ -114,6 +130,19 @@ exec bash /opt/berlin-site/scripts/install.sh --update
 UPD
 chmod +x /usr/local/bin/berlin-update
 
+cat > /usr/local/bin/berlin-password <<'PWD'
+#!/usr/bin/env bash
+# Сменить пароль журнала броней. Все, кто вошёл со старым паролем, будут разлогинены.
+set -e
+read -rsp "Новый пароль журнала броней (не короче 8 символов): " P; echo
+[ ${#P} -ge 8 ] || { echo "Слишком короткий"; exit 1; }
+sed -i '/^ADMIN_PASSWORD=/d' /opt/berlin-site/.env
+printf 'ADMIN_PASSWORD=%s\n' "$P" >> /opt/berlin-site/.env
+systemctl restart berlin-site
+echo "Пароль изменён"
+PWD
+chmod +x /usr/local/bin/berlin-password
+
 # Резервная копия броней каждый день, хранится 90 дней
 mkdir -p /var/backups/berlin && chmod 700 /var/backups/berlin
 cat > /etc/cron.daily/berlin-backup <<'BAK'
@@ -141,3 +170,5 @@ echo "================ ГОТОВО ================"
 curl -s http://127.0.0.1:3000/api/health || echo "Сайт не ответил — пришлите вывод: journalctl -u berlin-site -n 50"
 echo
 echo "Обновить сайт после изменений в GitHub: berlin-update"
+echo "Журнал броней: https://$DOMAIN/admin.html   Сменить пароль: berlin-password"
+if [ "${SHOW_PASS:-0}" = 1 ]; then echo; echo "Пароль журнала броней: $NEW_ADMIN_PASS  (запишите его, в чат не отправляйте)"; fi

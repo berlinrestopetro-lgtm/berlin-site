@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1F1D1A">
+<title>Журнал броней — BERLIN</title>
+<link rel="icon" type="image/png" href="/img/icon.png">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<style>
+@font-face{font-family:'Arian AMU';src:url('/fonts/arian.ttf') format('truetype');font-display:swap}
+@font-face{font-family:'Manrope';src:url('/fonts/manrope.ttf') format('truetype');font-weight:200 800;font-display:swap}
+:root{--red:#EE4320;--red-t:#B5361A;--blue:#3962B7;--cream:#F3E9DE;--paper:#FFF8F0;--ink:#1F1D1A;--muted:#5A544C;--line:#EADBCB;--green:#2F6B3A}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--cream);color:var(--ink);font-family:'Manrope',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font-family:inherit;font-size:16px}
+button{cursor:pointer}
+a{color:inherit}
+.disp{font-family:'Arian AMU',sans-serif;font-weight:400;text-transform:uppercase;line-height:1;margin:0}
+.top{position:sticky;top:0;z-index:20;background:var(--ink);color:var(--cream);padding:12px 16px calc(10px);display:flex;align-items:center;justify-content:space-between;gap:10px}
+.top .disp{font-size:22px}
+.top small{display:block;font-size:12px;color:#CDBFAF;font-weight:700;letter-spacing:.04em}
+.wrap{max-width:720px;margin:0 auto;padding:12px 14px 120px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border-radius:999px;border:none;font-weight:800;font-size:14px;text-decoration:none;white-space:nowrap}
+.btn-red{background:var(--red);color:#fff}.btn-ink{background:var(--ink);color:var(--cream)}.btn-line{border:1.5px solid rgba(31,29,26,.2);background:#fff;color:var(--ink)}
+.btn-ghost{background:transparent;color:#CDBFAF;border:1.5px solid rgba(243,233,222,.3)}
+.btn-green{background:var(--green);color:#fff}
+.days{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}
+.days::-webkit-scrollbar{display:none}
+.day{flex:none;min-width:64px;padding:8px 10px;border-radius:16px;border:1.5px solid rgba(31,29,26,.15);background:transparent;text-align:center;line-height:1.15}
+.day b{display:block;font-size:15px}.day span{font-size:11px;color:var(--muted);font-weight:700}
+.day.on{background:var(--ink);color:var(--cream);border-color:var(--ink)}.day.on span{color:#CDBFAF}
+.day .n{display:inline-block;min-width:18px;margin-top:3px;padding:1px 6px;border-radius:999px;background:var(--line);color:var(--ink);font-size:11px;font-weight:800}
+.day.on .n{background:var(--red);color:#fff}
+.day .n.new{background:var(--red);color:#fff}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:999px;background:var(--paper);margin:4px 0 10px}
+.tabs button{min-height:40px;border:none;border-radius:999px;background:transparent;font-weight:800;font-size:14px}
+.tabs button.on{background:var(--red);color:#fff}
+.sum{font-size:14px;color:var(--muted);font-weight:700;margin:2px 2px 10px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.card{background:#fff;border-radius:20px;padding:14px;margin-bottom:10px;display:flex;flex-direction:column;gap:10px;border:2px solid transparent}
+.card.st-new{border-color:var(--red)}
+.card.st-cancelled,.card.st-noshow{opacity:.55}
+.row1{display:flex;align-items:center;gap:10px}
+.time{font-family:'Arian AMU';font-size:28px;line-height:1}
+.tbl{padding:4px 10px;border-radius:10px;background:var(--cream);font-weight:800;font-size:14px}
+.badge{margin-left:auto;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:800;white-space:nowrap}
+.b-new{background:var(--red);color:#fff}.b-confirmed{background:#DCE6F7;color:#1E3D7A}.b-came{background:#D6EBD9;color:#1F4D27}.b-cancelled,.b-noshow{background:#EEE;color:#555}
+.who{font-weight:800;font-size:16px}
+.meta{font-size:13px;color:var(--muted);display:flex;gap:10px;flex-wrap:wrap}
+.cm{font-size:14px;background:var(--paper);border-radius:12px;padding:8px 10px}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+.acts .btn{min-height:40px;font-size:13px;padding:0 14px}
+.warn{font-size:13px;font-weight:800;color:var(--red-t)}
+.empty{text-align:center;color:var(--muted);padding:40px 10px;font-weight:700}
+.fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:30;min-height:56px;padding:0 22px;font-size:16px;box-shadow:0 12px 30px -10px rgba(0,0,0,.5)}
+.hall{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ht{border-radius:16px;padding:10px;background:#fff;min-height:84px;display:flex;flex-direction:column;gap:2px;border:none;text-align:left}
+.ht b{font-family:'Arian AMU';font-weight:400;font-size:20px}
+.ht small{font-size:12px;color:var(--muted)}
+.ht.busy{background:var(--ink);color:var(--cream)}.ht.busy small{color:#CDBFAF}
+.ht.new{background:var(--red);color:#fff}.ht.new small{color:#FFE2D9}
+.hallbar{display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+.hallbar select{min-height:44px;border-radius:12px;border:1.5px solid var(--line);padding:0 10px;background:#fff;font-weight:700}
+.modal{position:fixed;inset:0;background:rgba(31,29,26,.6);display:none;align-items:flex-end;justify-content:center;z-index:50}
+.modal.on{display:flex}
+.sheet{width:min(560px,100%);max-height:92vh;overflow:auto;background:var(--cream);border-radius:24px 24px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
+@media (min-width:600px){.modal{align-items:center}.sheet{border-radius:24px}}
+.sheet h2{font-size:24px}
+.f{display:flex;flex-direction:column;gap:4px;font-weight:800;font-size:13px}
+.f input,.f select,.f textarea{min-height:46px;border-radius:12px;border:1.5px solid var(--line);padding:0 12px;background:#fff;font-weight:600;width:100%}
+.f textarea{padding:10px 12px;min-height:70px;resize:vertical}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.err{color:var(--red-t);font-weight:800;font-size:14px;min-height:1em;margin:0}
+.login{max-width:360px;margin:12vh auto 0;padding:0 18px;display:flex;flex-direction:column;gap:12px;text-align:center}
+.login img{height:60px;width:auto;align-self:center}
+.toast{position:fixed;left:50%;transform:translateX(-50%);top:70px;background:var(--green);color:#fff;padding:10px 16px;border-radius:14px;font-weight:800;font-size:14px;z-index:70;display:none;max-width:calc(100% - 24px)}
+.toast.on{display:block}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+
+<section id="loginView" class="login hidden">
+ <img src="/img/logoRed.png" alt="BERLIN">
+ <h1 class="disp" style="font-size:30px">Журнал броней</h1>
+ <form id="loginForm" style="display:flex;flex-direction:column;gap:10px">
+  <input type="password" name="password" autocomplete="current-password" placeholder="Пароль" required style="min-height:52px;border-radius:14px;border:1.5px solid var(--line);padding:0 14px;font-size:17px">
+  <p class="err" id="loginErr"></p>
+  <button class="btn btn-red" style="min-height:52px;font-size:16px">Войти</button>
+ </form>
+</section>
+
+<div id="app" class="hidden">
+ <header class="top">
+  <div><small>BERLIN</small><span class="disp">Журнал броней</span></div>
+  <button class="btn btn-ghost" id="logout" style="min-height:38px">Выйти</button>
+ </header>
+ <main class="wrap">
+  <div class="days" id="days"></div>
+  <div class="tabs"><button data-tab="list" class="on">Брони</button><button data-tab="hall">Зал</button></div>
+  <section id="listView">
+   <div class="sum" id="sum"></div>
+   <div id="list"></div>
+  </section>
+  <section id="hallView" class="hidden">
+   <div class="hallbar"><span style="font-weight:800">Время</span><select id="hallTime"></select><span style="font-size:13px;color:var(--muted)" id="hallNote"></span></div>
+   <div class="hall" id="hall"></div>
+  </section>
+ </main>
+ <button class="btn btn-red fab" id="addBtn">+ Бронь</button>
+</div>
+
+<div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// Столы зала: номер и число мест (как на схеме на сайте)
+const TABLES=[['41',4],['42',4],['50',4],['51',4],['32',4],['35',4],['40',4],['43',4],['53',4],['22',4],['21',4],['52',4],['6',10],['7',4],['10',4],['20',4],['30',4],['vip',10]];
+const tname=t=>!t?'Без стола':t==='vip'?'VIP':'№'+t;
+const TIMES=[];for(let m=10*60;m<=24*60+30;m+=30){const h=Math.floor(m/60)%24;TIMES.push(String(h).padStart(2,'0')+':'+String(m%60).padStart(2,'0'));}
+const STATUS={new:'Новая',confirmed:'Подтверждена',came:'Пришли',cancelled:'Отменена',noshow:'Не пришли'};
+const SRC={site:'Сайт',phone:'Телефон',walkin:'Без брони'};
+const DOW=['вс','пн','вт','ср','чт','пт','сб'];
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const toMin=t=>{const [h,m]=t.split(':').map(Number);return (h<6?h+24:h)*60+m;};
+const S={day:iso(new Date()),tab:'list',list:[],hours:2,hallTime:null,newSeen:null};
+
+function toast(t,red){const el=$('#toast');el.textContent=t;el.style.background=red?'var(--red)':'var(--green)';el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),2600);}
+async function api(path,opt={}){
+  const r=await fetch(path,{credentials:'same-origin',headers:{'Content-Type':'application/json'},...opt,body:opt.body?JSON.stringify(opt.body):undefined});
+  const d=await r.json().catch(()=>({}));
+  if(r.status===401&&!path.endsWith('/login')){showLogin();throw new Error('auth');}
+  return {status:r.status,...d};
+}
+
+function days(){const out=[];for(let i=-1;i<14;i++){const d=new Date();d.setDate(d.getDate()+i);out.push(d);}return out;}
+function dayLabel(d){const i=Math.round((new Date(iso(d)+'T00:00')-new Date(iso(new Date())+'T00:00'))/864e5);return i===0?'Сегодня':i===1?'Завтра':i===-1?'Вчера':DOW[d.getDay()];}
+
+function renderDays(){
+  $('#days').innerHTML=days().map(d=>{const k=iso(d),items=S.list.filter(b=>b.date===k&&b.status!=='cancelled'&&b.status!=='noshow'),nw=items.filter(b=>b.status==='new').length;
+    return `<button class="day ${k===S.day?'on':''}" data-day="${k}"><b>${d.getDate()}</b><span>${dayLabel(d)}</span><br>${items.length?`<i class="n ${nw?'new':''}" style="font-style:normal">${items.length}</i>`:''}</button>`;}).join('');
+  const on=$('#days .day.on'); if(on&&!S._scrolled){on.scrollIntoView({inline:'center',block:'nearest'});S._scrolled=true;}
+}
+
+function actions(b){
+  const A=(st,label,cls)=>`<button class="btn ${cls}" data-act="${st}" data-id="${b.id}">${label}</button>`;
+  const tel=b.phone?`<a class="btn btn-line" href="tel:${esc(b.phone)}">Позвонить</a><a class="btn btn-line" href="https://wa.me/${esc(b.phone.replace(/\D/g,''))}" target="_blank" rel="noopener">WhatsApp</a>`:'';
+  let main='';
+  if(b.status==='new') main=A('confirmed','Подтвердить','btn-red')+A('cancelled','Отменить','btn-line');
+  else if(b.status==='confirmed') main=A('came','Пришли','btn-green')+A('noshow','Не пришли','btn-line')+A('cancelled','Отменить','btn-line');
+  else if(b.status==='came') main=A('confirmed','Вернуть','btn-line');
+  else main=A('confirmed','Восстановить','btn-line');
+  return main+tel+`<button class="btn btn-line" data-edit="${b.id}">Изменить</button>`;
+}
+
+function renderList(){
+  const items=S.list.filter(b=>b.date===S.day).sort((a,b)=>toMin(a.time)-toMin(b.time));
+  const act=items.filter(b=>!['cancelled','noshow'].includes(b.status));
+  const guests=act.reduce((s,b)=>s+(+b.guests||0),0), nw=act.filter(b=>b.status==='new').length;
+  $('#sum').innerHTML=`<span>${act.length} ${plural(act.length,'бронь','брони','броней')} · ${guests} ${plural(guests,'гость','гостя','гостей')}</span>${nw?`<span style="color:var(--red-t)">новых: ${nw}</span>`:''}`;
+  $('#list').innerHTML=items.length?items.map(b=>`<article class="card st-${b.status}">
+    <div class="row1"><span class="time">${esc(b.time)}</span><span class="tbl">${esc(tname(b.table))}</span><span class="tbl">${esc(b.guests)} гост.</span><span class="badge b-${b.status}">${STATUS[b.status]||b.status}</span></div>
+    <div><div class="who">${esc(b.name)}</div><div class="meta"><span>${esc(b.phone||'без телефона')}</span><span>${SRC[b.source]||'Сайт'}</span></div></div>
+    ${b.comment?`<div class="cm">${esc(b.comment)}</div>`:''}
+    ${b.conflict?'<div class="warn">Этот стол уже был занят на это время — проверьте</div>':''}
+    <div class="acts">${actions(b)}</div></article>`).join(''):'<div class="empty">На этот день броней нет</div>';
+}
+function plural(n,a,b,c){n=Math.abs(n)%100;const n1=n%10;if(n>10&&n<20)return c;if(n1>1&&n1<5)return b;if(n1===1)return a;return c;}
+
+function renderHall(){
+  if(!S.hallTime){const now=new Date(),m=now.getHours()*60+now.getMinutes();S.hallTime=TIMES.find(t=>toMin(t)>=Math.max(m,12*60)-15)||'19:00';}
+  $('#hallTime').innerHTML=TIMES.map(t=>`<option ${t===S.hallTime?'selected':''}>${t}</option>`).join('');
+  $('#hallNote').textContent=`стол занят ${S.hours} ч после брони`;
+  const t=toMin(S.hallTime), act=S.list.filter(b=>b.date===S.day&&['new','confirmed','came'].includes(b.status));
+  $('#hall').innerHTML=TABLES.map(([id,seats])=>{const b=act.find(x=>x.table===id&&Math.abs(toMin(x.time)-t)<S.hours*60);
+    return `<button class="ht ${b?(b.status==='new'?'new':'busy'):''}" data-hall="${id}"><b>${tname(id)}</b><small>${b?esc(b.time+' · '+b.name+' · '+b.guests+' гост.'):'свободен · '+seats+' мест'}</small></button>`;}).join('');
+}
+
+function render(){renderDays(); if(S.tab==='list') renderList(); else renderHall();}
+
+async function load(quiet){
+  const from=iso(days()[0]), to=iso(days()[days().length-1]);
+  try{
+    const d=await api(`/api/admin/bookings?from=${from}&to=${to}`);
+    if(!d.ok) return;
+    S.list=d.bookings;
+    const nw=S.list.filter(b=>b.status==='new').length;
+    if(S.newSeen!==null&&nw>S.newSeen){toast('Новая бронь с сайта');try{navigator.vibrate&&navigator.vibrate([200,100,200]);}catch{}}
+    S.newSeen=nw; document.title=(nw?`(${nw}) `:'')+'Журнал броней — BERLIN';
+    render();
+  }catch(e){ if(!quiet&&e.message!=='auth') toast('Нет связи с сервером',true); }
+}
+
+// --- форма брони ---
+function openForm(b,preset={}){
+  const isNew=!b; b=b||{date:S.day,time:preset.time||S.hallTime||'19:00',guests:2,table:preset.table||'',name:'',phone:'',comment:'',source:'phone'};
+  const dayOpts=days().slice(1).map(d=>`<option value="${iso(d)}" ${iso(d)===b.date?'selected':''}>${dayLabel(d)}, ${d.getDate()}.${pad(d.getMonth()+1)}</option>`).join('');
+  const timeOpts=TIMES.map(t=>`<option ${t===b.time?'selected':''}>${t}</option>`).join('');
+  const tblOpts=`<option value="">Без стола</option>`+TABLES.map(([id,s])=>`<option value="${id}" ${id===b.table?'selected':''}>${tname(id)} · ${s} мест</option>`).join('');
+  $('#sheet').innerHTML=`<h2 class="disp">${isNew?'Новая бронь':'Изменить бронь'}</h2>
+   <form id="bf" style="display:flex;flex-direction:column;gap:10px" novalidate>
+    <div class="g2"><label class="f">День<select name="date">${dayOpts}</select></label><label class="f">Время<select name="time">${timeOpts}</select></label></div>
+    <div class="g2"><label class="f">Стол<select name="table">${tblOpts}</select></label><label class="f">Гостей<input name="guests" type="number" min="1" max="40" inputmode="numeric" value="${esc(b.guests)}"></label></div>
+    <label class="f">Имя<input name="name" value="${esc(b.name)}" maxlength="60" autocomplete="off"></label>
+    <label class="f">Телефон<input name="phone" type="tel" value="${esc(b.phone)}" placeholder="+7 7__ ___ __ __" maxlength="20" autocomplete="off"></label>
+    <label class="f">Комментарий<textarea name="comment" maxlength="300">${esc(b.comment)}</textarea></label>
+    ${isNew?`<label class="f">Откуда<select name="source"><option value="phone">Звонок / сообщение</option><option value="walkin">Пришли без брони</option></select></label>`:''}
+    <p class="err" id="bfErr"></p>
+    <button class="btn btn-red" style="min-height:50px">${isNew?'Сохранить бронь':'Сохранить изменения'}</button>
+    <button type="button" class="btn btn-line" data-close style="min-height:50px">Отмена</button>
+   </form>`;
+  $('#modal').classList.add('on');
+  $('#bf').addEventListener('submit',async e=>{
+    e.preventDefault();const f=e.target,btn=f.querySelector('button.btn-red');
+    const body={date:f.date.value,time:f.time.value,table:f.table.value,place:f.table.value?(f.table.value==='vip'?'VIP-комната':'Стол №'+f.table.value):'',guests:+f.guests.value,name:f.name.value,phone:f.phone.value,comment:f.comment.value};
+    if(isNew) body.source=f.source.value;
+    const msgs={name:'Укажите имя',phone:'Проверьте телефон',date:'Проверьте дату',time:'Проверьте время',guests:'Проверьте число гостей',busy:'Стол уже занят на это время'};
+    btn.disabled=true;
+    try{
+      const d=isNew?await api('/api/admin/bookings',{method:'POST',body}):await api('/api/admin/bookings/'+b.id,{method:'PATCH',body});
+      if(!d.ok){$('#bfErr').textContent=(d.errors||[]).map(x=>msgs[x]||x).join('. ');btn.disabled=false;return;}
+      closeModal(); toast(isNew?'Бронь добавлена':'Сохранено'); S.day=body.date; await load(true);
+    }catch(_){btn.disabled=false;}
+  });
+}
+function closeModal(){$('#modal').classList.remove('on');}
+
+// --- события ---
+document.addEventListener('click',async e=>{
+  const t=e.target.closest('button,[data-close]'); if(!t) return;
+  if(t.dataset.close!==undefined||t.id==='modal'){closeModal();return;}
+  if(t.dataset.day){S.day=t.dataset.day;render();return;}
+  if(t.dataset.tab){S.tab=t.dataset.tab;document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===t));$('#listView').classList.toggle('hidden',S.tab!=='list');$('#hallView').classList.toggle('hidden',S.tab!=='hall');render();return;}
+  if(t.dataset.act){
+    t.disabled=true;
+    const d=await api('/api/admin/bookings/'+t.dataset.id,{method:'PATCH',body:{status:t.dataset.act}}).catch(()=>({}));
+    if(!d.ok) toast(d.errors&&d.errors[0]==='busy'?'Стол уже занят на это время':'Не получилось',true); else toast(STATUS[t.dataset.act]);
+    await load(true);return;
+  }
+  if(t.dataset.edit){openForm(S.list.find(b=>b.id===t.dataset.edit));return;}
+  if(t.dataset.hall){
+    const tt=toMin(S.hallTime),b=S.list.find(x=>x.date===S.day&&x.table===t.dataset.hall&&['new','confirmed','came'].includes(x.status)&&Math.abs(toMin(x.time)-tt)<S.hours*60);
+    if(b){openForm(b);} else openForm(null,{table:t.dataset.hall,time:S.hallTime});
+    return;
+  }
+  if(t.id==='addBtn'){openForm(null);return;}
+  if(t.id==='logout'){await api('/api/admin/logout',{method:'POST'}).catch(()=>{});showLogin();return;}
+});
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal();});
+$('#hallTime').addEventListener('change',e=>{S.hallTime=e.target.value;renderHall();});
+
+function showLogin(){$('#app').classList.add('hidden');$('#loginView').classList.remove('hidden');clearInterval(S._poll);}
+async function showApp(){$('#loginView').classList.add('hidden');$('#app').classList.remove('hidden');await load();clearInterval(S._poll);S._poll=setInterval(()=>load(true),30000);}
+$('#loginForm').addEventListener('submit',async e=>{
+  e.preventDefault();const d=await api('/api/admin/login',{method:'POST',body:{password:e.target.password.value}}).catch(()=>({}));
+  if(d.ok){e.target.reset();$('#loginErr').textContent='';const me=await api('/api/admin/me');S.hours=me.hours||2;showApp();}
+  else $('#loginErr').textContent=d.status===429?'Слишком много попыток, подождите 15 минут':'Неверный пароль';
+});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('#app').classList.contains('hidden'))load(true);});
+(async()=>{try{const me=await api('/api/admin/me');if(me.ok){S.hours=me.hours||2;showApp();}}catch(_){}})();
+</script>
+</body>
+</html>

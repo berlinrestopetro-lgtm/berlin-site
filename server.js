@@ -6,6 +6,7 @@ const path = require('node:path');
 require('./lib/env').loadEnv();
 const { getMenu } = require('./lib/menu');
 const bookings = require('./lib/bookings');
+const auth = require('./lib/auth');
 
 const PORT = +process.env.PORT || 3000;
 const HOST = process.env.HOST || '0.0.0.0';
@@ -20,15 +21,16 @@ function send(res, status, body, type = 'application/json; charset=utf-8', extra
   res.end(data);
 }
 
-// Simple per-IP limit for booking requests: 5 per 10 minutes.
+// Simple per-IP limits: bookings 5 per 10 minutes, admin logins 10 per 15 minutes.
 const hits = new Map();
-function limited(ip) {
-  const now = Date.now();
-  const list = (hits.get(ip) || []).filter(t => now - t < 10 * 60 * 1000);
+function limited(ip, key = 'b', max = 5, windowMs = 10 * 60 * 1000) {
+  const now = Date.now(), k = key + ip;
+  const list = (hits.get(k) || []).filter(t => now - t < windowMs);
   list.push(now);
-  hits.set(ip, list);
-  return list.length > 5;
+  hits.set(k, list);
+  return list.length > max;
 }
+const isoDate = s => /^\d{4}-\d{2}-\d{2}$/.test(s || '');
 
 function readJson(req, max = 10000) {
   return new Promise((resolve, reject) => {
@@ -68,10 +70,47 @@ const server = http.createServer(async (req, res) => {
       const r = await bookings.create(body, { ip });
       return send(res, r.ok ? 200 : 400, r);
     }
+    if (url.pathname === '/api/busy' && req.method === 'GET') {
+      const date = url.searchParams.get('date');
+      if (!isoDate(date)) return send(res, 400, { ok: false });
+      return send(res, 200, { ok: true, date, hours: +process.env.BOOKING_HOURS || 2, busy: bookings.busy(date) }, undefined, { 'Cache-Control': 'no-store' });
+    }
+
+    // --- журнал броней (для хостес) ---
+    if (url.pathname.startsWith('/api/admin/')) {
+      const secure = (req.headers['x-forwarded-proto'] || '') === 'https';
+      const noStore = { 'Cache-Control': 'no-store' };
+      if (url.pathname === '/api/admin/login' && req.method === 'POST') {
+        if (limited(ip, 'l', 10, 15 * 60 * 1000)) return send(res, 429, { ok: false, errors: ['rate'] }, undefined, noStore);
+        const body = await readJson(req);
+        if (!auth.checkPassword(body.password)) return send(res, 401, { ok: false, errors: ['password'] }, undefined, noStore);
+        return send(res, 200, { ok: true }, undefined, { ...noStore, 'Set-Cookie': auth.makeCookie(secure) });
+      }
+      if (url.pathname === '/api/admin/logout' && req.method === 'POST') {
+        return send(res, 200, { ok: true }, undefined, { ...noStore, 'Set-Cookie': auth.clearCookie(secure) });
+      }
+      if (!auth.isAuthed(req)) return send(res, 401, { ok: false, errors: ['auth'] }, undefined, noStore);
+      if (url.pathname === '/api/admin/me') return send(res, 200, { ok: true, hours: +process.env.BOOKING_HOURS || 2 }, undefined, noStore);
+      if (url.pathname === '/api/admin/bookings' && req.method === 'GET') {
+        const from = url.searchParams.get('from'), to = url.searchParams.get('to');
+        return send(res, 200, { ok: true, bookings: bookings.list(isoDate(from) ? from : null, isoDate(to) ? to : null) }, undefined, noStore);
+      }
+      if (url.pathname === '/api/admin/bookings' && req.method === 'POST') {
+        const r = bookings.staffCreate(await readJson(req));
+        return send(res, r.ok ? 200 : 400, r, undefined, noStore);
+      }
+      const m = url.pathname.match(/^\/api\/admin\/bookings\/([a-z0-9]+)$/);
+      if (m && req.method === 'PATCH') {
+        const r = bookings.update(m[1], await readJson(req));
+        return send(res, r.ok ? 200 : (r.errors[0] === 'not_found' ? 404 : 400), r, undefined, noStore);
+      }
+      return send(res, 404, { ok: false, error: 'not found' }, undefined, noStore);
+    }
+
     if (url.pathname === '/api/health') {
       const m = await getMenu();
       return send(res, 200, { ok: true, menu: m.source, menuInfo: m.info || null, menuError: m.error || null,
-        telegram: !!(process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_CHAT_ID) });
+        telegram: !!(process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_CHAT_ID), admin: (process.env.ADMIN_PASSWORD || '').length >= 6 });
     }
     if (url.pathname.startsWith('/api/')) return send(res, 404, { error: 'not found' });
     if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, 'Method not allowed', 'text/plain');
