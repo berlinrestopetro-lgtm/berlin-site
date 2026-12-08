@@ -54,7 +54,7 @@ header.site .wrap{display:flex;align-items:center;justify-content:space-between;
 .view main{padding-bottom:60px}
 
 /* home bento */
-.bento{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:300px;gap:16px}
+.bento{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(300px,auto);gap:16px}
 .tile{position:relative;overflow:hidden;border-radius:32px;padding:28px;display:flex;flex-direction:column;justify-content:space-between;text-decoration:none;color:inherit}
 .tile .disp{font-size:40px}
 .span2{grid-column:span 2}.row2{grid-row:span 2}
@@ -64,11 +64,32 @@ header.site .wrap{display:flex;align-items:center;justify-content:space-between;
 .wday span{font-size:13px;font-weight:700}
 .wday.today{outline:3px solid var(--red);outline-offset:-3px}
 
+.split-menu{grid-template-columns:minmax(0,1fr) 260px}
+.split-today{grid-template-columns:220px minmax(0,1fr)}
+.ab-home{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:28px;align-items:start}
+.chip{display:inline-flex;align-items:center;justify-content:center;line-height:1.1}
+
 /* mobile nav */
 .mnav{display:none}
-@media (max-width:1100px){.bento{grid-template-columns:repeat(2,minmax(0,1fr))}.row2{grid-row:auto}.hide-t{display:none!important}}
+@media (max-width:1100px){.bento{grid-template-columns:repeat(2,minmax(0,1fr))}.row2{grid-row:auto}.hide-t{display:none!important}.ab-home{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:760px){
- .bento{grid-template-columns:1fr;grid-auto-rows:minmax(220px,auto)}.span2{grid-column:auto}
+ .bento{grid-template-columns:minmax(0,1fr);grid-auto-rows:minmax(200px,auto)}.span2{grid-column:auto}
+ .split-menu,.split-today{grid-template-columns:minmax(0,1fr);padding:0!important}
+ .split-today>div{padding:22px!important}
+ .split-today [aria-hidden]{width:76px!important;height:76px!important;right:16px!important;top:16px!important}
+ .split-today [aria-hidden] .disp{font-size:18px!important}
+ .split-today>div>div:nth-child(2){padding-right:84px!important}
+ .split-menu>div:first-child{padding:22px!important}
+ .split-menu h2{font-size:36px!important}
+ .tile .disp{font-size:34px}
+ .team{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important}
+ .team img{border-radius:18px!important}
+ .ab2>div{padding:26px!important}
+ .ab2 h1.disp,.ab2 h2.disp{font-size:40px!important}
+ .ab2 img{min-height:0!important;height:auto!important;aspect-ratio:4/3}
+ .plan .t small{display:none}
+ .plan .svc{display:none!important}
+ .plan .win-label{font-size:9px!important;right:1.5%!important;top:64%!important}
  .topnav,.hide-m{display:none!important}
  .week{grid-template-columns:repeat(2,minmax(0,1fr))}
  .mnav{display:grid;position:fixed;left:12px;right:12px;bottom:12px;height:66px;border-radius:22px;background:var(--ink);grid-template-columns:repeat(4,1fr);align-items:center;z-index:40;box-shadow:0 14px 30px -10px rgba(0,0,0,.45)}
@@ -111,7 +132,7 @@ header.site .wrap{display:flex;align-items:center;justify-content:space-between;
 
 /* booking */
 .book{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(320px,1fr);gap:24px;align-items:start}
-@media (max-width:960px){.book{grid-template-columns:1fr}}
+@media (max-width:960px){.book{grid-template-columns:minmax(0,1fr)}}
 .plan{position:relative;width:100%;aspect-ratio:800/700;border-radius:24px;background:#2A211C;border:2px solid #4A3F38;overflow:hidden}
 .plan .t{position:absolute;border:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-weight:700;transition:background .15s}
 .plan .t b{font-family:'Arian AMU';font-weight:400;font-size:clamp(12px,2.2vw,20px);line-height:1}
@@ -139,7 +160,7 @@ header.site .wrap{display:flex;align-items:center;justify-content:space-between;
 .ab2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
 .ab4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
 .ab3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-@media (max-width:1000px){.ab2{grid-template-columns:1fr}.ab4,.ab3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:1000px){.ab2{grid-template-columns:minmax(0,1fr)}.ab4,.ab3{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:600px){.ab4,.ab3{grid-template-columns:1fr}}
 
 /* report (print) */
@@ -180,12 +201,12 @@ header.site .wrap{display:flex;align-items:center;justify-content:space-between;
     <span class="btn" style="background:#fff;color:var(--red-t);min-height:56px;margin-left:auto">Выбрать на схеме →</span>
    </div>
   </a>
-  <a href="#menu" class="tile span2" style="background:var(--paper);padding:0;display:grid;grid-template-columns:minmax(0,1fr) 260px">
+  <a href="#menu" class="tile span2 split-menu" style="background:var(--paper);padding:0;display:grid">
    <div style="padding:30px;display:flex;flex-direction:column;justify-content:space-between;gap:12px">
     <div style="display:flex;flex-direction:column;gap:10px"><span class="eyebrow" style="color:var(--blue)">МЕНЮ</span><h2 class="disp" style="font-size:46px">Меню кухни и бара</h2></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap" id="homeCats"></div>
    </div>
-   <div class="hide-m" style="position:relative"><div style="position:absolute;inset:0;background:var(--blue);border-radius:150px 0 0 150px"></div><img data-img="saus" alt="Ассорти колбасок" style="position:absolute;left:22px;top:22px;width:256px;height:256px;object-fit:cover;border-radius:50%;border:6px solid var(--paper)"></div>
+   <div class="hide-m" style="position:relative"><div style="position:absolute;inset:0;background:var(--blue);border-radius:150px 0 0 150px"></div><img data-img="saus" alt="Ассорти колбасок" style="position:absolute;left:22px;top:50%;transform:translateY(-50%);width:256px;height:256px;object-fit:cover;border-radius:50%;border:6px solid var(--paper)"></div>
   </a>
   <a href="#menu" data-mode="delivery" class="tile" style="background:var(--blue);color:var(--cream)">
    <svg aria-hidden="true" viewBox="0 0 100 100" style="position:absolute;right:-30px;bottom:-30px;width:170px"><polygon class="sb" fill="#2D4F96"></polygon></svg>
@@ -207,7 +228,7 @@ header.site .wrap{display:flex;align-items:center;justify-content:space-between;
    <div style="position:relative;display:flex;flex-direction:column;gap:10px"><span class="eyebrow">БИЗНЕС-ЛАНЧ · ДО 16:00</span><h2 class="disp">Обеденные сеты</h2><span style="font-size:15px;max-width:170px">5 сетов, можно взять 1–2 позиции</span></div>
    <span class="price" style="position:relative;font-size:24px">от 3 300 ₸</span>
   </a>
-  <div class="tile span2" style="background:var(--paper);padding:0;display:grid;grid-template-columns:220px minmax(0,1fr)">
+  <div class="tile span2 split-today" style="background:var(--paper);padding:0;display:grid">
    <img data-img="rulka" alt="" style="width:100%;height:100%;object-fit:cover" class="hide-m">
    <div style="padding:26px 30px;display:flex;flex-direction:column;justify-content:space-between;gap:12px;position:relative">
     <div aria-hidden="true" style="position:absolute;right:22px;top:22px;width:96px;height:96px"><svg viewBox="0 0 100 100" style="position:absolute;inset:0"><polygon class="sb" fill="#EE4320"></polygon></svg><span class="disp" id="todayBadge" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:22px;color:#fff"></span></div>
@@ -229,9 +250,9 @@ header.site .wrap{display:flex;align-items:center;justify-content:space-between;
   <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px"><span class="disp" style="font-size:26px;text-transform:none">Неделя в Berlin</span><span style="font-size:14px;color:#CDBFAF">обслуживание 10% · ДР −10% за 3 дня до и после</span></div>
   <div class="week" id="weekRow"></div>
  </section>
- <section style="margin-top:48px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:28px;align-items:start" class="ab2">
+ <section class="ab-home" style="margin-top:48px">
   <div style="display:flex;flex-direction:column;gap:16px"><span class="eyebrow" style="color:var(--red-t)">О РЕСТОРАНЕ</span><h2 class="disp" style="font-size:46px">Здесь вас знают по имени</h2><p style="margin:0;font-size:17px;line-height:1.55;color:#3D3731">Berlin — ресторан с пивной культурой на первом этаже гостиницы «Кызылжар». Окна в парк, своя кухня, пиво из Европы и команда, которую гости называют по именам.</p><a href="#about" class="btn btn-ink" style="align-self:flex-start">Подробнее о нас →</a></div>
-  <div class="ab4" id="teamHome"></div>
+  <div class="ab4 team" id="teamHome"></div>
  </section>
  <footer style="margin-top:40px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px;color:var(--muted)"><span>Berlin · сыра мейрамханасы · beer restaurant</span><span style="display:flex;gap:16px"><a href="https://www.instagram.com/berlin_restpetro" target="_blank" rel="noopener">Instagram</a><a href="/privacy.html">Политика конфиденциальности</a></span></footer>
 </main></section>
@@ -262,9 +283,9 @@ header.site .wrap{display:flex;align-items:center;justify-content:space-between;
    </div>
    <div class="plan" id="plan">
     <div aria-hidden="true" style="position:absolute;right:0;top:3.4%;width:1.3%;height:60%;background:#6E9BFF;opacity:.75"></div>
-    <span style="position:absolute;right:2.5%;top:65%;font-size:11px;font-weight:700;color:#9DB9FF">ОКНА В ПАРК ↑</span>
+    <span class="win-label" style="position:absolute;right:2.5%;top:65%;font-size:11px;font-weight:700;color:#9DB9FF">ОКНА В ПАРК ↑</span>
     <div style="position:absolute;left:82.5%;top:71.4%;width:13.75%;height:22.8%;border-radius:12px;background:var(--blue);display:flex;align-items:center;justify-content:center;font-family:'Arian AMU';color:var(--cream)">БАР</div>
-    <div style="position:absolute;left:43.75%;top:42.8%;width:11.25%;height:8.6%;border-radius:10px;border:1.5px dashed #6B5E55;display:flex;align-items:center;justify-content:center;font-size:11px;color:#A99A8E">сервис</div>
+    <div class="svc" style="position:absolute;left:43.75%;top:42.8%;width:11.25%;height:8.6%;border-radius:10px;border:1.5px dashed #6B5E55;display:flex;align-items:center;justify-content:center;font-size:11px;color:#A99A8E">сервис</div>
     <span style="position:absolute;left:41%;bottom:2%;font-size:11px;font-weight:700;color:#CDBFAF">↓ ВХОД</span>
    </div>
   </div>
@@ -348,14 +369,15 @@ const S = { mode:'hall', group:'k', cat:'bf', noPork:false, cart:{}, logged:fals
 const DOW = ['вс','пн','вт','ср','чт','пт','сб'];
 const OFFERS = { 1:['Морской сет','3,8 кг на 5–7 гостей за 36 000 ₸ — только по понедельникам. И пенный понедельник: Heineken 1 300 ₸, Budvar 1 700 ₸','36к','comp'], 2:['День мангала','−30% на весь раздел «Мангал» — только по вторникам','−30%','grill'], 3:['Винная среда','−40% на весь раздел «Вино»','−40%','wine'], 4:['Коктейльный четверг','Любой коктейль — 1 200 ₸','1200','shake'], 5:['Живая музыка','Вечером — живая музыка. Бронируйте стол заранее','♪','beer'], 6:['Живая музыка','Большие столы разбирают к вечеру — бронируйте заранее','♪','beer'], 0:['Завтраки до 16:00','Шакшука, драники, сырники, блины — без спешки','bf','bf'] };
 const WEEK = [[1,'ПН','Морской сет · пенный понедельник','var(--blue)'],[2,'ВТ','Мангал −30%','var(--red)'],[3,'СР','Вино −40%'],[4,'ЧТ','Коктейли 1 200 ₸'],[5,'ПТ','Живая музыка'],[6,'СБ','Живая музыка'],[0,'ВС','Завтраки до 16:00']];
-const TEAM = [['ilya','Илья','официант'],['hostess','[Имя]','хостес — встретит у входа'],['chef','[Имя]','повар — колбаски и мангал'],['pair','[Имена]','команда зала']];
+// Имя пустое — подпись показывает только роль. Впишите имена, когда команда их подтвердит.
+const TEAM = [['ilya','Илья','официант'],['hostess','','Хостес — встретит у входа'],['chef','','Повар — колбаски и мангал'],['pair','','Команда зала']];
 function renderHome(){
   const d=new Date().getDay(), o=OFFERS[d];
   $('#todayEyebrow').textContent='СЕГОДНЯ · '+['ВОСКРЕСЕНЬЕ','ПОНЕДЕЛЬНИК','ВТОРНИК','СРЕДА','ЧЕТВЕРГ','ПЯТНИЦА','СУББОТА'][d];
   $('#todayTitle').textContent=o[0]; $('#todayText').textContent=o[1]; $('#todayBadge').textContent=o[2]; $('#todayLink').dataset.cat=o[3];
   $('#weekRow').innerHTML=WEEK.map(w=>`<div class="wday${w[0]===d?' today':''}" style="${w[3]?'background:'+w[3]:''}"><b>${w[1]}</b><span>${w[2]}</span></div>`).join('');
   $('#homeCats').innerHTML=['Завтраки','Салаты','Супы','Мангал','Мясо и рыба','Колбаски','К пиву','Десерты','Бар'].map(c=>`<span class="chip" style="font-size:13px;min-height:34px">${c}</span>`).join('');
-  $('#teamHome').innerHTML=TEAM.map(t=>`<figure style="margin:0;display:flex;flex-direction:column;gap:8px"><img src="${IMG[t[0]]}" alt="${t[1]}, ${t[2]}" style="width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:22px"><figcaption><b>${t[1]}</b><div style="font-size:13px;color:var(--muted)">${t[2]}</div></figcaption></figure>`).join('');
+  $('#teamHome').innerHTML=TEAM.map(t=>`<figure style="margin:0;display:flex;flex-direction:column;gap:8px"><img src="${IMG[t[0]]}" alt="${t[1]?t[1]+', ':''}${t[2]}" style="width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:22px"><figcaption>${t[1]?`<b>${t[1]}</b><div style="font-size:13px;color:var(--muted)">${t[2]}</div>`:`<b style="font-size:14px">${t[2]}</b>`}</figcaption></figure>`).join('');
   const now=new Date(), h=now.getHours(); $('#openText').textContent = (h>=10 || h<1) ? 'Открыто до 01:00' : 'Откроемся в 10:00';
 }
 document.addEventListener('click', e => {
