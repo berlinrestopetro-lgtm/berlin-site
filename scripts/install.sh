@@ -93,9 +93,13 @@ systemctl enable berlin-site >/dev/null
 systemctl restart berlin-site
 
 cat > /etc/caddy/Caddyfile <<CADDY
-$DOMAIN, www.$DOMAIN {
+$DOMAIN {
 	encode gzip
 	reverse_proxy 127.0.0.1:3000
+}
+
+www.$DOMAIN {
+	redir https://$DOMAIN{uri} permanent
 }
 CADDY
 systemctl restart caddy
