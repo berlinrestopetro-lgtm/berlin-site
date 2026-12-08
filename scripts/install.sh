@@ -1,0 +1,106 @@
+#!/usr/bin/env bash
+# Установка сайта BERLIN на чистый сервер Ubuntu 24.04.
+# Запуск (под root):  bash install.sh
+# Повторный запуск безопасен: обновит код и перезапустит сайт, ключи в .env не тронет.
+set -euo pipefail
+
+REPO="https://github.com/berlinrestopetro-lgtm/berlin-site.git"
+DIR="/opt/berlin-site"
+DOMAIN="berlinrest.kz"
+APP_USER="berlin"
+
+[ "$(id -u)" = 0 ] || { echo "Запустите под root: sudo bash install.sh"; exit 1; }
+export DEBIAN_FRONTEND=noninteractive
+
+echo "== 1/6 Обновляю систему и ставлю нужные пакеты"
+apt-get update -y
+apt-get install -y curl git ufw ca-certificates gnupg debian-keyring debian-archive-keyring apt-transport-https
+
+echo "== 2/6 Node.js 22"
+if ! command -v node >/dev/null || [ "$(node -v | cut -d. -f1)" != "v22" ]; then
+  curl -fsSL https://deb.nodesource.com/setup_22.x | bash -
+  apt-get install -y nodejs
+fi
+node -v
+
+echo "== 3/6 Caddy (веб-сервер с автоматическим HTTPS)"
+if ! command -v caddy >/dev/null; then
+  curl -1sLf 'https://dl.cloudsmith.io/public/caddy/stable/gpg.key' | gpg --dearmor -o /usr/share/keyrings/caddy-stable-archive-keyring.gpg
+  curl -1sLf 'https://dl.cloudsmith.io/public/caddy/stable/debian.deb.txt' > /etc/apt/sources.list.d/caddy-stable.list
+  apt-get update -y && apt-get install -y caddy
+fi
+
+echo "== 4/6 Код сайта"
+id "$APP_USER" >/dev/null 2>&1 || useradd --system --home "$DIR" --shell /usr/sbin/nologin "$APP_USER"
+if [ -d "$DIR/.git" ]; then git -C "$DIR" pull --ff-only; else git clone "$REPO" "$DIR"; fi
+mkdir -p "$DIR/data"
+
+if [ ! -f "$DIR/.env" ]; then
+  echo
+  echo "Вставьте API-ключ iiko (из iikoWeb → интеграция «Сайт Berlin»)."
+  echo "Символы при вставке не отображаются — это нормально. Нажмите Enter."
+  read -rs IIKO_KEY < /dev/tty; echo
+  cat > "$DIR/.env" <<ENV
+PORT=3000
+HOST=127.0.0.1
+IIKO_API_LOGIN=$IIKO_KEY
+IIKO_API_URL=https://api-ru.iiko.services
+IIKO_ORGANIZATION_ID=
+MENU_CACHE_MINUTES=10
+TELEGRAM_BOT_TOKEN=
+TELEGRAM_CHAT_ID=
+ENV
+  unset IIKO_KEY
+fi
+chown -R "$APP_USER:$APP_USER" "$DIR"
+chmod 600 "$DIR/.env"
+
+echo "== 5/6 Автозапуск сайта"
+cat > /etc/systemd/system/berlin-site.service <<UNIT
+[Unit]
+Description=BERLIN website
+After=network-online.target
+
+[Service]
+User=$APP_USER
+WorkingDirectory=$DIR
+ExecStart=/usr/bin/node server.js
+Restart=always
+RestartSec=3
+Environment=NODE_ENV=production
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+systemctl daemon-reload
+systemctl enable berlin-site >/dev/null
+systemctl restart berlin-site
+
+cat > /etc/caddy/Caddyfile <<CADDY
+$DOMAIN, www.$DOMAIN {
+	encode gzip
+	reverse_proxy 127.0.0.1:3000
+}
+CADDY
+systemctl restart caddy
+
+cat > /usr/local/bin/berlin-update <<'UPD'
+#!/usr/bin/env bash
+set -e
+git -C /opt/berlin-site pull --ff-only
+chown -R berlin:berlin /opt/berlin-site
+systemctl restart berlin-site
+echo "Сайт обновлён"
+UPD
+chmod +x /usr/local/bin/berlin-update
+
+echo "== 6/6 Защита: открыты только SSH, HTTP и HTTPS"
+ufw allow OpenSSH >/dev/null; ufw allow 80/tcp >/dev/null; ufw allow 443/tcp >/dev/null
+ufw --force enable >/dev/null
+
+sleep 3
+echo
+echo "================ ГОТОВО ================"
+curl -s http://127.0.0.1:3000/api/health || echo "Сайт не ответил — пришлите вывод: journalctl -u berlin-site -n 50"
+echo
+echo "Обновить сайт после изменений в GitHub: berlin-update"

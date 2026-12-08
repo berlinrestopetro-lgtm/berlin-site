@@ -8,6 +8,7 @@ const { getMenu } = require('./lib/menu');
 const bookings = require('./lib/bookings');
 
 const PORT = +process.env.PORT || 3000;
+const HOST = process.env.HOST || '0.0.0.0';
 const PUBLIC = path.join(__dirname, 'public');
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.json': 'application/json; charset=utf-8', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml',
@@ -81,4 +82,4 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
-server.listen(PORT, () => console.log(`Berlin site: http://localhost:${PORT}`));
+server.listen(PORT, HOST, () => console.log(`Berlin site: http://${HOST}:${PORT}`));
