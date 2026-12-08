@@ -2,7 +2,9 @@
 # Установка сайта BERLIN на чистый сервер Ubuntu 24.04.
 # Запуск (под root):  bash install.sh
 # Повторный запуск безопасен: обновит код и перезапустит сайт, ключи в .env не тронет.
+# berlin-update = этот же скрипт с --update (без установки пакетов и без вопросов).
 set -euo pipefail
+UPDATE=0; [ "${1:-}" = "--update" ] && UPDATE=1
 
 REPO="https://github.com/berlinrestopetro-lgtm/berlin-site.git"
 DIR="/opt/berlin-site"
@@ -12,6 +14,7 @@ APP_USER="berlin"
 [ "$(id -u)" = 0 ] || { echo "Запустите под root: sudo bash install.sh"; exit 1; }
 export DEBIAN_FRONTEND=noninteractive
 
+if [ "$UPDATE" = 0 ]; then
 echo "== 1/6 Обновляю систему и ставлю нужные пакеты"
 apt-get update -y
 apt-get install -y curl git ufw ca-certificates gnupg debian-keyring debian-archive-keyring apt-transport-https
@@ -28,6 +31,8 @@ if ! command -v caddy >/dev/null; then
   curl -1sLf 'https://dl.cloudsmith.io/public/caddy/stable/gpg.key' | gpg --dearmor -o /usr/share/keyrings/caddy-stable-archive-keyring.gpg
   curl -1sLf 'https://dl.cloudsmith.io/public/caddy/stable/debian.deb.txt' > /etc/apt/sources.list.d/caddy-stable.list
   apt-get update -y && apt-get install -y caddy
+fi
+
 fi
 
 echo "== 4/6 Код сайта"
@@ -52,7 +57,7 @@ TELEGRAM_CHAT_ID=
 ENV
   unset IIKO_KEY
 fi
-if ! grep -q '^IIKO_APP_ID=.' "$DIR/.env"; then
+if [ "$UPDATE" = 0 ] && ! grep -q '^IIKO_APP_ID=.' "$DIR/.env"; then
   echo
   echo "Данные приложения с портала api.iiko.help (если их пока нет — просто нажмите Enter два раза)."
   read -rp "appId: " APP_ID < /dev/tty
@@ -99,15 +104,25 @@ cat > /usr/local/bin/berlin-update <<'UPD'
 #!/usr/bin/env bash
 set -e
 git -C /opt/berlin-site pull --ff-only
-chown -R berlin:berlin /opt/berlin-site
-systemctl restart berlin-site
-echo "Сайт обновлён"
+exec bash /opt/berlin-site/scripts/install.sh --update
 UPD
 chmod +x /usr/local/bin/berlin-update
 
+# Резервная копия броней каждый день, хранится 90 дней
+mkdir -p /var/backups/berlin && chmod 700 /var/backups/berlin
+cat > /etc/cron.daily/berlin-backup <<'BAK'
+#!/bin/sh
+SRC=/opt/berlin-site/data/bookings.jsonl
+[ -f "$SRC" ] && cp "$SRC" "/var/backups/berlin/bookings-$(date +%F).jsonl"
+find /var/backups/berlin -name 'bookings-*.jsonl' -mtime +90 -delete
+BAK
+chmod 755 /etc/cron.daily/berlin-backup
+
+if [ "$UPDATE" = 0 ]; then
 echo "== 6/6 Защита: открыты только SSH, HTTP и HTTPS"
 ufw allow OpenSSH >/dev/null; ufw allow 80/tcp >/dev/null; ufw allow 443/tcp >/dev/null
 ufw --force enable >/dev/null
+fi
 
 sleep 3
 echo
