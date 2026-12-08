@@ -448,22 +448,22 @@ function openBookingForm(){
    <input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
    <label style="display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--muted)"><input type="checkbox" name="consent" style="width:20px;height:20px;margin:0;flex:none"> Согласен(на) на обработку персональных данных для подтверждения брони</label>
    <p id="bkErr" role="alert" style="margin:0;color:var(--red-t);font-weight:700;font-size:14px"></p>
-   <button type="submit" class="btn btn-red" style="width:100%">Отправить бронь</button>
+   <button type="submit" class="btn btn-red" style="width:100%">Отправить в WhatsApp</button>
    <button type="button" class="btn btn-line" data-close style="width:100%">Отмена</button>
   </form>`);
   $('#bkForm input[name=name]').focus();
-  $('#bkForm').addEventListener('submit', async e=>{
-    e.preventDefault(); const f=e.target, err=$('#bkErr'), btn=f.querySelector('button[type=submit]');
-    const body={ name:f.name.value, phone:f.phone.value, comment:f.comment.value, website:f.website.value, consent:f.consent.checked,
-      date:isoDay(B.day), time:TIMES[B.time], guests:B.guests, place:S._bkTitle };
-    const msgs={name:'Укажите имя',phone:'Проверьте номер телефона',consent:'Нужно согласие на обработку данных',date:'Выберите другую дату',time:'Выберите время',guests:'Проверьте число гостей',rate:'Слишком много заявок, попробуйте позже'};
-    btn.disabled=true; btn.textContent='Отправляем…'; err.textContent='';
-    try{
-      const r=await fetch('/api/booking',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
-      const d=await r.json().catch(()=>({}));
-      if(!d.ok){ err.textContent=(d.errors||[]).map(x=>msgs[x]||x).join('. ')||'Не получилось отправить. Позвоните нам: +7 701 805 52 64'; btn.disabled=false; btn.textContent='Отправить бронь'; return; }
-      modal(`<div style="position:relative;width:96px;height:96px">${sun('#3962B7',96)}<span style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:40px;font-weight:800">✓</span></div><h2 class="disp" style="font-size:28px;text-transform:none">Заявка отправлена</h2><p style="margin:0">${esc(S._bkWhen)} · ${B.guests} гост.<br>Администратор подтвердит бронь в WhatsApp.</p><button type="button" class="btn btn-ink" data-close style="width:100%">Хорошо</button>`);
-    }catch(_){ err.textContent='Нет связи. Позвоните нам: +7 701 805 52 64'; btn.disabled=false; btn.textContent='Отправить бронь'; }
+  $('#bkForm').addEventListener('submit', e=>{
+    e.preventDefault(); const f=e.target, err=$('#bkErr');
+    const name=f.name.value.trim(), phone=f.phone.value.trim(), comment=f.comment.value.trim(), digits=phone.replace(/\D/g,'');
+    const bad=[]; if(!name) bad.push('Укажите имя'); if(digits.length<10||digits.length>12) bad.push('Проверьте номер телефона'); if(!f.consent.checked) bad.push('Нужно согласие на обработку данных');
+    if(bad.length){ err.textContent=bad.join('. '); return; }
+    const text=`Здравствуйте! Хочу забронировать стол в BERLIN.\n${S._bkTitle}${S._bkTag?' ('+S._bkTag.toLowerCase()+')':''}\nКогда: ${S._bkWhen}\nГостей: ${B.guests}\nИмя: ${name}\nТелефон: ${phone}`+(comment?`\nКомментарий: ${comment}`:'');
+    const url='https://wa.me/'+PHONE+'?text='+encodeURIComponent(text);
+    window.open(url,'_blank','noopener'); // сразу, пока действует нажатие — иначе телефон заблокирует окно
+    // копия заявки на сервер: сохраняется в data/bookings.jsonl (и в Telegram, если он настроен)
+    fetch('/api/booking',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({ name, phone, comment, website:f.website.value, consent:true,
+      date:isoDay(B.day), time:TIMES[B.time], guests:B.guests, place:S._bkTitle })}).catch(()=>{});
+    modal(`<div style="position:relative;width:96px;height:96px">${sun('#3962B7',96)}<span style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:40px;font-weight:800">✓</span></div><h2 class="disp" style="font-size:28px;text-transform:none">Почти готово</h2><p style="margin:0">Открыли WhatsApp с вашей бронью. Нажмите «Отправить» — администратор подтвердит бронь в ответном сообщении.</p><a class="btn btn-red" href="${url}" target="_blank" rel="noopener" style="width:100%">Открыть WhatsApp ещё раз</a><p style="margin:0;font-size:13px;color:var(--muted)">Или позвоните: +7 701 805 52 64</p><button type="button" class="btn btn-ink" data-close style="width:100%">Хорошо</button>`);
   });
 }
 
