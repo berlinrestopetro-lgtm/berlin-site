@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1F1D1A">
+<title>Кабинет владельца — BERLIN</title>
+<link rel="icon" type="image/png" href="/img/icon.png">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<style>
+@font-face{font-family:'Arian AMU';src:url('/fonts/arian.ttf') format('truetype');font-display:swap}
+@font-face{font-family:'Manrope';src:url('/fonts/manrope.ttf') format('truetype');font-weight:200 800;font-display:swap}
+:root{--red:#EE4320;--red-t:#B5361A;--blue:#3962B7;--blue-l:#C9D6F0;--cream:#F3E9DE;--paper:#FFF8F0;--ink:#1F1D1A;--muted:#5A544C;--line:#EADBCB;--good:#2F6B3A;--bad:#B5361A}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--cream);color:var(--ink);font-family:'Manrope',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select{font-family:inherit;font-size:15px}
+.disp{font-family:'Arian AMU',sans-serif;font-weight:400;text-transform:uppercase;line-height:1;margin:0}
+.top{position:sticky;top:0;z-index:20;background:var(--ink);color:var(--cream);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.top .disp{font-size:22px}.top small{display:block;font-size:12px;color:#CDBFAF;font-weight:700}
+.top a{color:#CDBFAF;font-size:13px;font-weight:800;text-decoration:none;border:1.5px solid rgba(243,233,222,.3);border-radius:999px;padding:8px 12px}
+.wrap{max-width:980px;margin:0 auto;padding:14px 14px 60px}
+.filters{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:6px}
+.chip{min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid rgba(31,29,26,.15);background:transparent;font-weight:800;cursor:pointer}
+.chip.on{background:var(--ink);color:var(--cream);border-color:var(--ink)}
+.custom{display:none;gap:6px;align-items:center}.custom.on{display:flex}
+.custom input{min-height:40px;border-radius:12px;border:1.5px solid var(--line);padding:0 10px;background:#fff}
+.note{font-size:12.5px;color:var(--muted);margin:4px 2px 14px}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media (max-width:760px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tile{background:#fff;border-radius:20px;padding:14px 16px;display:flex;flex-direction:column;gap:4px}
+.tile span{font-size:13px;color:var(--muted);font-weight:700}
+.tile b{font-size:26px;font-weight:800;letter-spacing:-.01em}
+.delta{font-size:12.5px;font-weight:800}.up{color:var(--good)}.down{color:var(--bad)}.flat{color:var(--muted)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+@media (max-width:760px){.grid2{grid-template-columns:1fr}}
+.card{background:#fff;border-radius:20px;padding:16px;margin-top:12px;min-width:0}
+.grid2 .card{margin-top:0}
+.card h2{font-size:15px;margin:0 0 2px;font-weight:800}
+.card .sub{font-size:12.5px;color:var(--muted);margin:0 0 12px}
+.bars{display:flex;align-items:flex-end;gap:2px;height:170px;border-bottom:1px solid var(--line);position:relative}
+.bars .b{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;height:100%;position:relative;cursor:default}
+.bars .b i{display:block;background:var(--blue);border-radius:4px 4px 0 0;min-height:2px}
+.bars .b:hover i,.bars .b:focus i{background:var(--ink)}
+.bars .b.peak i{background:var(--red)}
+.xl{display:flex;gap:2px;margin-top:4px}.xl span{flex:1;min-width:0;text-align:center;font-size:10.5px;color:var(--muted);overflow:hidden;white-space:nowrap}
+.tip{position:fixed;z-index:60;pointer-events:none;background:var(--ink);color:var(--cream);font-size:12.5px;font-weight:700;padding:7px 10px;border-radius:10px;display:none;white-space:nowrap}
+.hlist{display:flex;flex-direction:column;gap:8px}
+.hrow{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:13.5px}
+.hrow .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hrow .bar{height:10px;border-radius:0 4px 4px 0;background:var(--blue);min-width:2px}
+.hrow .v{font-weight:800;white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+.hrow small{color:var(--muted);font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{text-align:left;font-size:12px;color:var(--muted);font-weight:700;padding:6px 4px;border-bottom:1px solid var(--line)}
+td{padding:8px 4px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+td.r,th.r{text-align:right}
+.state{text-align:center;padding:40px 10px;color:var(--muted);font-weight:700}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 18px;border-radius:999px;border:none;font-weight:800;background:var(--red);color:#fff;cursor:pointer}
+.login{max-width:360px;margin:12vh auto 0;padding:0 18px;display:flex;flex-direction:column;gap:12px;text-align:center}
+.login input{min-height:52px;border-radius:14px;border:1.5px solid var(--line);padding:0 14px;font-size:17px}
+.err{color:var(--red-t);font-weight:800;font-size:14px;min-height:1em;margin:0}
+.hidden{display:none!important}
+.bk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.bk div{background:var(--paper);border-radius:14px;padding:10px}.bk b{display:block;font-size:20px}.bk span{font-size:12px;color:var(--muted);font-weight:700}
+</style>
+</head>
+<body>
+<section id="loginView" class="login hidden">
+ <img src="/img/logoRed.png" alt="BERLIN" style="height:60px;width:auto;align-self:center">
+ <h1 class="disp" style="font-size:28px">Кабинет владельца</h1>
+ <form id="loginForm" style="display:flex;flex-direction:column;gap:10px">
+  <input name="login" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Логин" required>
+  <input type="password" name="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Пароль" required>
+  <p class="err" id="loginErr"></p>
+  <button class="btn" style="min-height:52px;font-size:16px">Войти</button>
+ </form>
+</section>
+
+<div id="app" class="hidden">
+ <header class="top">
+  <div><small>BERLIN · <span id="who"></span></small><span class="disp">Кабинет владельца</span></div>
+  <a href="/admin.html">Журнал броней</a>
+ </header>
+ <main class="wrap">
+  <div class="filters" id="periods">
+   <button class="chip" data-p="today">Сегодня</button><button class="chip" data-p="yesterday">Вчера</button>
+   <button class="chip on" data-p="7">7 дней</button><button class="chip" data-p="30">30 дней</button>
+   <button class="chip" data-p="month">Этот месяц</button><button class="chip" data-p="custom">Период…</button>
+   <span class="custom" id="custom"><input type="date" id="cFrom"> — <input type="date" id="cTo"><button class="chip" id="cGo">Показать</button></span>
+  </div>
+  <p class="note" id="note"></p>
+  <div id="content"><div class="state">Загружаю данные из iiko…</div></div>
+ </main>
+</div>
+<div class="tip" id="tip"></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const money=n=>Math.round(n).toLocaleString('ru-RU')+' ₸';
+const int=n=>Math.round(n).toLocaleString('ru-RU');
+const MON=['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'];
+const DOWS={MONDAY:'Пн',TUESDAY:'Вт',WEDNESDAY:'Ср',THURSDAY:'Чт',FRIDAY:'Пт',SATURDAY:'Сб',SUNDAY:'Вс'};
+const DOWORDER=['MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY','SATURDAY','SUNDAY'];
+const dm=s=>{const d=new Date(s+'T00:00');return d.getDate()+' '+MON[d.getMonth()];};
+const S={p:'7'};
+
+async function api(path,opt={}){
+  const r=await fetch(path,{credentials:'same-origin',headers:{'Content-Type':'application/json'},...opt,body:opt.body?JSON.stringify(opt.body):undefined});
+  const d=await r.json().catch(()=>({}));return {status:r.status,...d};
+}
+function period(){
+  const t=new Date(),d=n=>{const x=new Date();x.setDate(x.getDate()+n);return iso(x);};
+  if(S.p==='today')return [iso(t),iso(t)];
+  if(S.p==='yesterday')return [d(-1),d(-1)];
+  if(S.p==='7')return [d(-6),iso(t)];
+  if(S.p==='30')return [d(-29),iso(t)];
+  if(S.p==='month')return [iso(new Date(t.getFullYear(),t.getMonth(),1)),iso(t)];
+  return [$('#cFrom').value,$('#cTo').value];
+}
+function delta(cur,prev,label){
+  if(!prev)return '<span class="delta flat">нет данных для сравнения</span>';
+  const p=(cur-prev)/prev*100, a=Math.abs(p)<0.5;
+  return `<span class="delta ${a?'flat':p>0?'up':'down'}">${a?'≈':p>0?'▲':'▼'} ${Math.abs(p).toFixed(0)}% ${label}</span>`;
+}
+function bars(items,{label,value,fmt,tip}){
+  const max=Math.max(1,...items.map(value)); const peak=items.reduce((m,x,i)=>value(x)>value(items[m])?i:m,0);
+  return `<div class="bars">${items.map((x,i)=>`<div class="b ${i===peak&&items.length>2?'peak':''}" tabindex="0" data-tip="${esc(tip(x))}"><i style="height:${(value(x)/max*100).toFixed(1)}%"></i></div>`).join('')}</div>
+   <div class="xl">${items.map((x,i)=>`<span>${items.length>16&&i%2?'':esc(label(x))}</span>`).join('')}</div>`;
+}
+function hlist(items,{name,value,fmt,extra}){
+  const max=Math.max(1,...items.map(value));
+  return `<div class="hlist">${items.map(x=>`<div class="hrow"><span class="n" title="${esc(name(x))}">${esc(name(x))}</span><span class="bar" style="width:${(value(x)/max*100).toFixed(1)}%"></span><span class="v">${fmt(value(x))}${extra?` <small>${extra(x)}</small>`:''}</span></div>`).join('')}</div>`;
+}
+
+function render(d){
+  const t=d.totals,p=d.prev,lbl=d.period.days===1?'к пред. дню':`к пред. ${d.period.days} дн.`;
+  $('#note').textContent=`${dm(d.period.from)}${d.period.from!==d.period.to?' — '+dm(d.period.to):''} · сравнение с ${dm(d.period.prevFrom)}${d.period.prevFrom!==d.period.prevTo?' — '+dm(d.period.prevTo):''} · данные iiko, обновлено ${new Date(d.builtAt).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}`;
+  const tiles=`<div class="tiles">
+    <div class="tile"><span>Выручка</span><b>${money(t.rev)}</b>${delta(t.rev,p.rev,lbl)}</div>
+    <div class="tile"><span>Чеков</span><b>${int(t.checks)}</b>${delta(t.checks,p.checks,lbl)}</div>
+    <div class="tile"><span>Средний чек</span><b>${money(t.avgCheck)}</b>${delta(t.avgCheck,p.avgCheck,lbl)}</div>
+    <div class="tile"><span>Гостей</span><b>${int(t.guests)}</b>${delta(t.guests,p.guests,lbl)}</div></div>`;
+  const days=d.byDay.length>1?`<div class="card"><h2>Выручка по дням</h2><p class="sub">Красным — лучший день. Наведите или нажмите на столбик, чтобы увидеть цифры.</p>${bars(d.byDay,{label:x=>new Date(x.date+'T00:00').getDate(),value:x=>x.rev,tip:x=>`${dm(x.date)}: ${money(x.rev)} · ${int(x.checks)} чек. · ${int(x.guests)} гост.`})}</div>`:'';
+  const hours=d.byHour.length?`<div class="card"><h2>Загрузка по часам</h2><p class="sub">Выручка по часу открытия чека</p>${bars(d.byHour,{label:x=>x.hour,value:x=>x.rev,tip:x=>`${pad(x.hour)}:00–${pad((x.hour+1)%24)}:00: ${money(x.rev)} · ${int(x.checks)} чек.`})}</div>`:'';
+  const wd=[...d.byWeekday].sort((a,b)=>DOWORDER.indexOf(a.day)-DOWORDER.indexOf(b.day));
+  const week=wd.length>1?`<div class="card"><h2>По дням недели</h2><p class="sub">Сумма за выбранный период</p>${bars(wd,{label:x=>DOWS[x.day]||x.day,value:x=>x.rev,tip:x=>`${DOWS[x.day]||x.day}: ${money(x.rev)} · ${int(x.checks)} чек.`})}</div>`:'';
+  const top=d.topDishes.length?`<div class="card"><h2>Топ-10 блюд по выручке</h2><p class="sub">Рядом — сколько порций продано</p>${hlist(d.topDishes,{name:x=>x.name,value:x=>x.rev,fmt:money,extra:x=>int(x.qty)+' шт'})}</div>`:'';
+  const low=d.lowDishes.length?`<div class="card"><h2>Продаются хуже всего</h2><p class="sub">Блюда с наименьшим числом порций за период (из тех, что продавались)</p>${hlist(d.lowDishes,{name:x=>x.name,value:x=>x.qty,fmt:x=>int(x)+' шт',extra:x=>money(x.rev)})}</div>`:'';
+  const share=(arr)=>{const sum=arr.reduce((a,x)=>a+x.rev,0)||1;return arr.map(x=>({...x,share:x.rev/sum*100}));};
+  const ot=d.orderTypes.length?`<div class="card"><h2>Зал, доставка, самовывоз</h2><p class="sub">Доля выручки по типу заказа</p>${hlist(share(d.orderTypes),{name:x=>x.name,value:x=>x.share,fmt:x=>x.toFixed(0)+'%',extra:x=>money(x.rev)})}</div>`:'';
+  const pt=d.payTypes.length?`<div class="card"><h2>Способы оплаты</h2><p class="sub">Доля выручки</p>${hlist(share(d.payTypes),{name:x=>x.name,value:x=>x.share,fmt:x=>x.toFixed(0)+'%',extra:x=>money(x.rev)})}</div>`:'';
+  const wt=d.waiters.length?`<div class="card"><h2>Официанты</h2><table><thead><tr><th>Имя</th><th class="r">Выручка</th><th class="r">Чеков</th><th class="r">Средний чек</th></tr></thead><tbody>${d.waiters.map(w=>`<tr><td>${esc(w.name)}</td><td class="r">${money(w.rev)}</td><td class="r">${int(w.checks)}</td><td class="r">${money(w.checks?w.rev/w.checks:0)}</td></tr>`).join('')}</tbody></table></div>`:'';
+  const ds=d.discounts.full?`<p class="sub" style="margin:8px 0 0">Скидки за период: <b>${money(d.discounts.sum)}</b> (${(d.discounts.sum/d.discounts.full*100).toFixed(1)}% от суммы без скидок)</p>`:'';
+  const b=d.bookings;
+  const bk=`<div class="card"><h2>Брони</h2><p class="sub">Из журнала броней за период</p><div class="bk">
+    <div><b>${b.total}</b><span>всего броней</span></div><div><b>${b.site}</b><span>с сайта</span></div><div><b>${b.came}</b><span>пришли (${b.guests} гост.)</span></div>
+    <div><b>${b.noshow}</b><span>не пришли</span></div><div><b>${b.cancelled}</b><span>отменены</span></div></div>${ds}</div>`;
+  const err=d.errors&&d.errors.length?`<p class="note">Часть разрезов iiko не отдал: ${esc(d.errors.map(e=>e.split(':')[0]).join(', '))}.</p>`:'';
+  $('#content').innerHTML=tiles+days+`<div class="grid2">${hours}${week}</div><div class="grid2">${top}${low}</div><div class="grid2">${ot}${pt}</div>`+wt+bk+err;
+}
+
+async function load(fresh){
+  const [f,t]=period(); if(!f||!t)return;
+  $('#content').innerHTML='<div class="state">Загружаю данные из iiko…</div>';
+  const d=await api(`/api/admin/owner?from=${f}&to=${t}${fresh?'&fresh=1':''}`);
+  if(d.status===401)return showLogin();
+  if(d.status===403){$('#content').innerHTML='<div class="state">У этого логина нет доступа к кабинету владельца.<br>Попросите администратора открыть доступ.</div>';return;}
+  if(!d.ok){$('#content').innerHTML=`<div class="state">${d.errors&&d.errors[0]==='not_configured'?'Отчёты iiko ещё не подключены.':d.detail==='license'?'iiko не дал подключиться: в лицензии нет свободного сеанса. Попробуйте через пару минут.':'Не удалось получить данные из iiko. Попробуйте позже.'}</div>`;return;}
+  render(d);
+}
+
+document.addEventListener('click',e=>{
+  const c=e.target.closest('[data-p]');
+  if(c){S.p=c.dataset.p;document.querySelectorAll('[data-p]').forEach(x=>x.classList.toggle('on',x===c));$('#custom').classList.toggle('on',S.p==='custom');if(S.p!=='custom')load();return;}
+  if(e.target.id==='cGo')load();
+});
+const tip=$('#tip');
+document.addEventListener('pointerover',e=>{const b=e.target.closest('[data-tip]');if(!b){tip.style.display='none';return;}tip.textContent=b.dataset.tip;tip.style.display='block';const r=b.getBoundingClientRect();tip.style.left=Math.max(8,Math.min(innerWidth-tip.offsetWidth-8,r.left+r.width/2-tip.offsetWidth/2))+'px';tip.style.top=(r.top-tip.offsetHeight-8)+'px';});
+document.addEventListener('focusin',e=>{const b=e.target.closest('[data-tip]');if(b)b.dispatchEvent(new PointerEvent('pointerover',{bubbles:true}));});
+document.addEventListener('scroll',()=>{tip.style.display='none';},{passive:true});
+
+function showLogin(){$('#app').classList.add('hidden');$('#loginView').classList.remove('hidden');}
+function showApp(me){$('#who').textContent=me.user.name;$('#loginView').classList.add('hidden');$('#app').classList.remove('hidden');const t=new Date();$('#cTo').value=iso(t);t.setDate(t.getDate()-6);$('#cFrom').value=iso(t);load();}
+$('#loginForm').addEventListener('submit',async e=>{
+  e.preventDefault();const d=await api('/api/admin/login',{method:'POST',body:{login:e.target.login.value.trim().toLowerCase(),password:e.target.password.value.trim()}});
+  if(d.ok){const me=await api('/api/admin/me');showApp(me);} else $('#loginErr').textContent=d.status===429?'Слишком много попыток, подождите 15 минут':'Неверный логин или пароль';
+});
+(async()=>{const me=await api('/api/admin/me');if(me.ok)showApp(me);else showLogin();})();
+</script>
+</body>
+</html>

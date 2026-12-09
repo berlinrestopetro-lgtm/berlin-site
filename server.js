@@ -93,6 +93,19 @@ const server = http.createServer(async (req, res) => {
       const user = auth.current(req);
       if (!user) return send(res, 401, { ok: false, errors: ['auth'] }, undefined, noStore);
       if (url.pathname === '/api/admin/me') return send(res, 200, { ok: true, user, hours: +process.env.BOOKING_HOURS || 2 }, undefined, noStore);
+      if (url.pathname === '/api/admin/owner' && req.method === 'GET') {
+        if (user.role !== 'owner') return send(res, 403, { ok: false, errors: ['owner_only'] }, undefined, noStore);
+        const from = url.searchParams.get('from'), to = url.searchParams.get('to');
+        if (!isoDate(from) || !isoDate(to) || to < from) return send(res, 400, { ok: false, errors: ['period'] }, undefined, noStore);
+        if (!process.env.IIKO_SERVER_LOGIN) return send(res, 503, { ok: false, errors: ['not_configured'] }, undefined, noStore);
+        try {
+          const data = await require('./lib/reports').summary(from, require('./lib/reports').addDays(to, 1), { fresh: url.searchParams.get('fresh') === '1' });
+          return send(res, 200, { ok: true, ...data }, undefined, noStore);
+        } catch (e) {
+          console.error('[owner]', e.message);
+          return send(res, 502, { ok: false, errors: ['iiko'], detail: /лиценз|license|session/i.test(e.message) ? 'license' : 'iiko' }, undefined, noStore);
+        }
+      }
       if (url.pathname === '/api/admin/bookings' && req.method === 'GET') {
         const from = url.searchParams.get('from'), to = url.searchParams.get('to');
         return send(res, 200, { ok: true, bookings: bookings.list(isoDate(from) ? from : null, isoDate(to) ? to : null) }, undefined, noStore);
