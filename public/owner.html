@@ -74,6 +74,28 @@ td.r,th.r{text-align:right}
  @page{size:A4;margin:12mm}
 }
 .print-title{display:none;font-family:'Arian AMU';font-size:22px;text-transform:uppercase;margin:0 0 6px}
+/* AI-помощник */
+.aiBtn{position:fixed;right:16px;bottom:16px;z-index:30;min-height:52px;padding:0 20px;border-radius:999px;border:none;background:var(--red);color:#fff;font-weight:800;font-size:15px;box-shadow:0 12px 28px -10px rgba(0,0,0,.45);cursor:pointer}
+.aiPanel{position:fixed;right:16px;bottom:16px;z-index:31;width:min(440px,calc(100vw - 32px));height:min(640px,calc(100vh - 32px));background:var(--paper);border-radius:24px;box-shadow:0 24px 60px -20px rgba(0,0,0,.5);display:flex;flex-direction:column;overflow:hidden}
+@media (max-width:560px){.aiPanel{right:0;bottom:0;width:100vw;height:100dvh;border-radius:0}}
+.aiHead{background:var(--ink);color:var(--cream);padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.aiHead b{font-size:16px}.aiHead small{display:block;color:#CDBFAF;font-size:12px;font-weight:600}
+.aiHead button{background:transparent;border:1.5px solid rgba(243,233,222,.3);color:var(--cream);border-radius:999px;min-height:36px;padding:0 12px;font-weight:800;cursor:pointer}
+.aiLog{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.aiMsg{max-width:92%;padding:11px 14px;border-radius:18px;font-size:14.5px;line-height:1.5;white-space:normal;overflow-wrap:anywhere}
+.aiMsg.u{align-self:flex-end;background:var(--ink);color:var(--cream);border-bottom-right-radius:6px}
+.aiMsg.a{align-self:flex-start;background:#fff;border-bottom-left-radius:6px}
+.aiMsg.err{background:#fbebeb;color:var(--bad)}
+.aiMsg ul{margin:6px 0;padding-left:18px}.aiMsg li{margin:2px 0}
+.aiSug{display:flex;flex-wrap:wrap;gap:6px}
+.aiSug button{border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:8px 12px;font-size:13px;font-weight:700;text-align:left;cursor:pointer;color:var(--ink)}
+.aiForm{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line);background:#fff}
+.aiForm textarea{flex:1;resize:none;border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;font:600 15px Manrope;min-height:46px;max-height:120px}
+.aiForm button{min-width:46px;border:none;border-radius:14px;background:var(--red);color:#fff;font-weight:800;font-size:18px;cursor:pointer}
+.aiForm button:disabled{opacity:.5}
+@keyframes dots{0%{content:"."}33%{content:".."}66%{content:"..."}}
+.dots::after{content:'…';animation:dots 1.2s steps(3) infinite}
+@media print{.aiBtn,.aiPanel{display:none!important}}
 </style>
 </head>
 <body>
@@ -104,6 +126,12 @@ td.r,th.r{text-align:right}
   <div id="content"><div class="state">Загружаю данные из iiko…</div></div>
  </main>
 </div>
+<button class="aiBtn hidden" id="aiBtn">Спросить помощника</button>
+<section class="aiPanel hidden" id="aiPanel" aria-label="AI-помощник">
+ <div class="aiHead"><div><b>Помощник BERLIN</b><small>Отвечает по продажам iiko и броням</small></div><span style="display:flex;gap:6px"><button id="aiNew">Новый</button><button id="aiClose">✕</button></span></div>
+ <div class="aiLog" id="aiLog"></div>
+ <form class="aiForm" id="aiForm"><textarea id="aiQ" rows="1" placeholder="Ваш вопрос…"></textarea><button id="aiSend" aria-label="Отправить">↑</button></form>
+</section>
 <div class="tip" id="tip"></div>
 
 <script>
@@ -249,12 +277,47 @@ function downloadXlsx(d){
 }
 
 function showLogin(){$('#app').classList.add('hidden');$('#loginView').classList.remove('hidden');}
-function showApp(me){S.me=me;$('#who').textContent=me.user.name;$('#loginView').classList.add('hidden');$('#app').classList.remove('hidden');const t=new Date();$('#cTo').value=iso(t);t.setDate(t.getDate()-6);$('#cFrom').value=iso(t);load();}
+function showApp(me){S.me=me;$('#who').textContent=me.user.name;$('#loginView').classList.add('hidden');$('#app').classList.remove('hidden');const t=new Date();$('#cTo').value=iso(t);t.setDate(t.getDate()-6);$('#cFrom').value=iso(t);load();initAgent();}
 $('#loginForm').addEventListener('submit',async e=>{
   e.preventDefault();const d=await api('/api/admin/login',{method:'POST',body:{login:e.target.login.value.trim().toLowerCase(),password:e.target.password.value.trim()}});
   if(d.ok){const me=await api('/api/admin/me');showApp(me);} else $('#loginErr').textContent=d.status===429?'Слишком много попыток, подождите 15 минут':'Неверный логин или пароль';
 });
 (async()=>{const me=await api('/api/admin/me');if(me.ok)showApp(me);else showLogin();})();
+
+/* ---------- AI-помощник ---------- */
+const AI={hist:[],busy:false};
+const AI_SUG=['Что изменилось на этой неделе по сравнению с прошлой?','Какие блюда хуже всего продаются последние 3 месяца?','В какие часы и дни больше всего гостей, а когда пусто?','Сколько рульки и колбасок обычно уходит в субботу?','Какой официант больше всех продаёт пива на гостя за месяц?','Сколько скидок дали в этом месяце?'];
+function aiMd(t){
+  const lines=esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').split('\n');let h='',inList=false;
+  for(const l of lines){const m=l.match(/^\s*[-•]\s+(.*)/);if(m){if(!inList){h+='<ul>';inList=true;}h+='<li>'+m[1]+'</li>';}else{if(inList){h+='</ul>';inList=false;}h+=l.trim()?l+'<br>':'<br>';}}
+  if(inList)h+='</ul>';return h.replace(/(<br>)+$/,'');
+}
+function aiRender(){
+  const log=$('#aiLog');
+  if(!AI.hist.length){log.innerHTML=`<div class="aiMsg a">Здравствуйте! Спросите обычными словами — я посмотрю данные iiko и журнал броней и отвечу с цифрами. Я только читаю данные и ничего не меняю.</div><div class="aiSug">${AI_SUG.map(q=>`<button type="button">${esc(q)}</button>`).join('')}</div>`;
+    log.querySelectorAll('.aiSug button').forEach(b=>b.onclick=()=>aiAsk(b.textContent));return;}
+  log.innerHTML=AI.hist.map(m=>`<div class="aiMsg ${m.role==='user'?'u':'a'}${m.err?' err':''}">${m.role==='user'?esc(m.text):aiMd(m.text)}</div>`).join('')+(AI.busy?'<div class="aiMsg a"><span class="dots">Смотрю отчёты iiko</span></div>':'');
+  log.scrollTop=log.scrollHeight;
+}
+const AI_ERR={key:'Ключ AI не принят. Нужно проверить ключ на сервере (berlin-ai).',balance:'На балансе Anthropic закончились средства — пополните баланс в console.anthropic.com.',busy:'Сервис AI сейчас перегружен. Попробуйте через минуту.',rate:'Слишком много вопросов за час. Попробуйте позже.',error:'Не получилось получить ответ. Попробуйте ещё раз.'};
+async function aiAsk(q){
+  q=String(q||'').trim();if(!q||AI.busy)return;
+  AI.hist.push({role:'user',text:q});AI.busy=true;$('#aiSend').disabled=true;$('#aiQ').value='';aiRender();
+  const r=await api('/api/admin/agent',{method:'POST',body:{history:AI.hist.filter(m=>!m.err).slice(-12)}});
+  AI.busy=false;$('#aiSend').disabled=false;
+  if(r.ok)AI.hist.push({role:'assistant',text:r.answer});
+  else AI.hist.push({role:'assistant',err:true,text:AI_ERR[r.detail]||AI_ERR[(r.errors||[])[0]]||AI_ERR.error});
+  aiRender();
+}
+async function initAgent(){
+  const r=await api('/api/admin/agent');if(!r.ok)return;
+  $('#aiBtn').classList.remove('hidden');
+  $('#aiBtn').onclick=()=>{$('#aiPanel').classList.remove('hidden');$('#aiBtn').classList.add('hidden');aiRender();setTimeout(()=>$('#aiQ').focus(),50);};
+  $('#aiClose').onclick=()=>{$('#aiPanel').classList.add('hidden');$('#aiBtn').classList.remove('hidden');};
+  $('#aiNew').onclick=()=>{if(AI.busy)return;AI.hist=[];aiRender();};
+  $('#aiForm').onsubmit=e=>{e.preventDefault();aiAsk($('#aiQ').value);};
+  $('#aiQ').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();aiAsk($('#aiQ').value);}};
+}
 </script>
 </body>
 </html>

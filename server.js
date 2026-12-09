@@ -106,6 +106,23 @@ const server = http.createServer(async (req, res) => {
           return send(res, 502, { ok: false, errors: ['iiko'], detail: /лиценз|license|session/i.test(e.message) ? 'license' : 'iiko' }, undefined, noStore);
         }
       }
+      if (url.pathname === '/api/admin/agent') {
+        if (user.role !== 'owner') return send(res, 403, { ok: false, errors: ['owner_only'] }, undefined, noStore);
+        const agent = require('./lib/agent');
+        if (!agent.configured() || !process.env.IIKO_SERVER_LOGIN) return send(res, 503, { ok: false, errors: ['not_configured'] }, undefined, noStore);
+        if (req.method === 'GET') return send(res, 200, { ok: true, usage: agent.monthUsage() }, undefined, noStore);
+        if (req.method !== 'POST') return send(res, 405, { ok: false }, undefined, noStore);
+        if (limited(user.login, 'ai', 30, 60 * 60 * 1000)) return send(res, 429, { ok: false, errors: ['rate'] }, undefined, noStore);
+        try {
+          const body = await readJson(req, 60000);
+          const r = await agent.ask(Array.isArray(body.history) ? body.history : [], user.login);
+          return send(res, 200, { ok: true, ...r }, undefined, noStore);
+        } catch (e) {
+          console.error('[agent]', e.message);
+          const detail = e.status === 401 ? 'key' : e.status === 429 ? 'busy' : /credit|billing|balance/i.test(e.message) ? 'balance' : 'error';
+          return send(res, 502, { ok: false, errors: ['ai'], detail }, undefined, noStore);
+        }
+      }
       if (url.pathname === '/api/admin/bookings' && req.method === 'GET') {
         const from = url.searchParams.get('from'), to = url.searchParams.get('to');
         return send(res, 200, { ok: true, bookings: bookings.list(isoDate(from) ? from : null, isoDate(to) ? to : null) }, undefined, noStore);

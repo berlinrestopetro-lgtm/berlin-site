@@ -4,3 +4,4 @@ data/bookings.jsonl
 data/users.json
 data/*.tmp
 data/sagi-token.json
+data/agent-usage.jsonl

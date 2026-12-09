@@ -189,6 +189,21 @@ echo "Сохранено. Проверяю вход…"
 runuser -u berlin -- /usr/bin/node /opt/berlin-site/scripts/sagi-check.js "$@"
 SAGI
 chmod +x /usr/local/bin/berlin-sagi
+cat > /usr/local/bin/berlin-ai <<'AIK'
+#!/usr/bin/env bash
+# AI-помощник в кабинете владельца: ключ Anthropic API (console.anthropic.com → API Keys).
+set -e
+ENVF=/opt/berlin-site/.env
+read -rsp "Ключ Anthropic API (начинается с sk-ant-, символы не видны): " K; echo
+case "$K" in sk-ant-*) ;; *) echo "Это не похоже на ключ Anthropic (должен начинаться с sk-ant-)"; exit 1 ;; esac
+sed -i '/^ANTHROPIC_API_KEY=/d' "$ENVF"
+printf 'ANTHROPIC_API_KEY=%s\n' "$K" >> "$ENVF"; unset K
+chmod 600 "$ENVF"; chown berlin:berlin "$ENVF" 2>/dev/null || true
+systemctl restart berlin-site
+echo "Сохранено. Проверяю ключ…"
+runuser -u berlin -- /usr/bin/node /opt/berlin-site/scripts/ai-check.js
+AIK
+chmod +x /usr/local/bin/berlin-ai
 cat > /usr/local/bin/berlin-sagi-check <<'SAGC'
 #!/usr/bin/env bash
 runuser -u berlin -- /usr/bin/node /opt/berlin-site/scripts/sagi-check.js "$@"
