@@ -540,7 +540,7 @@ async function renderAccount(){
     return;
   }
   if(G.step==='code'){
-    box.innerHTML=`<b style="font-size:18px">Введите код из SMS</b><span style="color:var(--muted);font-size:14px">Отправили на ${esc(G.phone)}. Код действует 5 минут.</span>
+    box.innerHTML=`<b style="font-size:18px">Введите код из WhatsApp</b><span style="color:var(--muted);font-size:14px">Sagi отправил код в WhatsApp на ${esc(G.phone)}. Код действует 5 минут.</span>
      <form id="gForm" style="display:flex;flex-direction:column;gap:12px"><input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" required placeholder="Код" style="${inp};letter-spacing:6px;font-size:22px;text-align:center"><span id="gErr" style="color:var(--red-t);font-weight:700;font-size:14px"></span><button class="btn btn-red" ${G.busy?'disabled':''}>Войти</button><button type="button" class="btn btn-line" id="gBack">Другой номер</button></form>`;
     $('#gBack').onclick=()=>{ G.step='phone'; renderAccount(); };
     $('#gForm').onsubmit=async e=>{ e.preventDefault(); const code=e.target.code.value; const r=await gApi('verify',{phone:G.phone,code});
@@ -551,9 +551,9 @@ async function renderAccount(){
     return;
   }
   box.innerHTML=`<b style="font-size:18px">Личный кабинет</b><span style="color:var(--muted);font-size:14px;line-height:1.5">Баланс бонусов, ваш процент кешбэка и история визитов. Войдите по номеру, на который копите бонусы в Sagi.</span>
-   <form id="gForm" style="display:flex;flex-direction:column;gap:12px"><label style="font-weight:800;font-size:14px">Телефон<input name="phone" type="tel" autocomplete="tel" required placeholder="+7 7__ ___ __ __" maxlength="20" value="${esc(G.phone)}" style="${inp}"></label><span id="gErr" style="color:var(--red-t);font-weight:700;font-size:14px;line-height:1.45"></span><button class="btn btn-ink">Получить код в SMS</button></form>`;
+   <form id="gForm" style="display:flex;flex-direction:column;gap:12px"><label style="font-weight:800;font-size:14px">Телефон<input name="phone" type="tel" autocomplete="tel" required placeholder="+7 7__ ___ __ __" maxlength="20" value="${esc(G.phone)}" style="${inp}"></label><span id="gErr" style="color:var(--red-t);font-weight:700;font-size:14px;line-height:1.45"></span><button class="btn btn-ink">Получить код в WhatsApp</button></form>`;
   $('#gForm').onsubmit=async e=>{ e.preventDefault(); const btn=e.target.querySelector('button'); btn.disabled=true; btn.textContent='Отправляем…';
-    const r=await gApi('code',{phone:e.target.phone.value}); btn.disabled=false; btn.textContent='Получить код в SMS';
+    const r=await gApi('code',{phone:e.target.phone.value}); btn.disabled=false; btn.textContent='Получить код в WhatsApp';
     if(r.ok){ G.phone=r.phone; G.step='code'; renderAccount(); return; }
     G.phone=e.target.phone.value; $('#gErr').textContent=G_ERR[r.error]||'Не получилось отправить код. Попробуйте позже.'; };
 }

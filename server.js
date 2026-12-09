@@ -138,7 +138,7 @@ const server = http.createServer(async (req, res) => {
         if (url.pathname === '/api/guest/verify' && req.method === 'POST') {
           if (limited(ip, 'gv', 15, 15 * 60 * 1000)) return send(res, 429, { ok: false, error: 'rate' }, undefined, noStore);
           const body = await readJson(req, 2000);
-          const r = guest.verifyCode(body.phone, body.code);
+          const r = await guest.verifyCode(body.phone, body.code);
           if (!r.ok) return send(res, 400, r, undefined, noStore);
           return send(res, 200, { ok: true }, undefined, { ...noStore, 'Set-Cookie': guest.makeCookie(r.guest, secure) });
         }
