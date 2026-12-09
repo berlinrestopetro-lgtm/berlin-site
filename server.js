@@ -127,7 +127,7 @@ const server = http.createServer(async (req, res) => {
       const guest = require('./lib/guest'), sagi = require('./lib/sagi');
       const secure = (req.headers['x-forwarded-proto'] || '') === 'https';
       const noStore = { 'Cache-Control': 'no-store' };
-      if (!sagi.configured() || !process.env.ADMIN_SECRET) return send(res, 503, { ok: false, error: 'not_configured' }, undefined, noStore);
+      if (!sagi.configured() || !process.env.ADMIN_SECRET || process.env.SAGI_GUEST_LOGIN !== '1') return send(res, 503, { ok: false, error: 'not_configured' }, undefined, noStore);
       try {
         if (url.pathname === '/api/guest/code' && req.method === 'POST') {
           if (limited(ip, 'gc', 5, 15 * 60 * 1000)) return send(res, 429, { ok: false, error: 'rate' }, undefined, noStore);
