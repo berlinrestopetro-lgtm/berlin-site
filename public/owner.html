@@ -80,7 +80,7 @@ td.r,th.r{text-align:right}
 <div id="app" class="hidden">
  <header class="top">
   <div><small>BERLIN · <span id="who"></span></small><span class="disp">Кабинет владельца</span></div>
-  <a href="/admin.html">Журнал броней</a>
+  <span style="display:flex;gap:6px"><a href="/admin.html">Журнал броней</a><a href="#" id="logout">Выйти</a></span>
  </header>
  <main class="wrap">
   <div class="filters" id="periods">
@@ -168,7 +168,7 @@ async function load(fresh){
   $('#content').innerHTML='<div class="state">Загружаю данные из iiko…</div>';
   const d=await api(`/api/admin/owner?from=${f}&to=${t}${fresh?'&fresh=1':''}`);
   if(d.status===401)return showLogin();
-  if(d.status===403){$('#content').innerHTML='<div class="state">У этого логина нет доступа к кабинету владельца.<br>Попросите администратора открыть доступ.</div>';return;}
+  if(d.status===403){$('#content').innerHTML=`<div class="state">Вы вошли как «${esc(S.me&&S.me.user.name)}» — у этого логина нет доступа к кабинету владельца.<br><br><button class="btn" id="relogin">Войти под логином владельца</button></div>`;return;}
   if(!d.ok){$('#content').innerHTML=`<div class="state">${d.errors&&d.errors[0]==='not_configured'?'Отчёты iiko ещё не подключены.':d.detail==='license'?'iiko не дал подключиться: в лицензии нет свободного сеанса. Попробуйте через пару минут.':'Не удалось получить данные из iiko. Попробуйте позже.'}</div>`;return;}
   render(d);
 }
@@ -177,6 +177,7 @@ document.addEventListener('click',e=>{
   const c=e.target.closest('[data-p]');
   if(c){S.p=c.dataset.p;document.querySelectorAll('[data-p]').forEach(x=>x.classList.toggle('on',x===c));$('#custom').classList.toggle('on',S.p==='custom');if(S.p!=='custom')load();return;}
   if(e.target.id==='cGo')load();
+  if(e.target.id==='relogin'||e.target.id==='logout'){e.preventDefault();api('/api/admin/logout',{method:'POST'}).finally(showLogin);}
 });
 const tip=$('#tip');
 document.addEventListener('pointerover',e=>{const b=e.target.closest('[data-tip]');if(!b){tip.style.display='none';return;}tip.textContent=b.dataset.tip;tip.style.display='block';const r=b.getBoundingClientRect();tip.style.left=Math.max(8,Math.min(innerWidth-tip.offsetWidth-8,r.left+r.width/2-tip.offsetWidth/2))+'px';tip.style.top=(r.top-tip.offsetHeight-8)+'px';});
@@ -184,7 +185,7 @@ document.addEventListener('focusin',e=>{const b=e.target.closest('[data-tip]');i
 document.addEventListener('scroll',()=>{tip.style.display='none';},{passive:true});
 
 function showLogin(){$('#app').classList.add('hidden');$('#loginView').classList.remove('hidden');}
-function showApp(me){$('#who').textContent=me.user.name;$('#loginView').classList.add('hidden');$('#app').classList.remove('hidden');const t=new Date();$('#cTo').value=iso(t);t.setDate(t.getDate()-6);$('#cFrom').value=iso(t);load();}
+function showApp(me){S.me=me;$('#who').textContent=me.user.name;$('#loginView').classList.add('hidden');$('#app').classList.remove('hidden');const t=new Date();$('#cTo').value=iso(t);t.setDate(t.getDate()-6);$('#cFrom').value=iso(t);load();}
 $('#loginForm').addEventListener('submit',async e=>{
   e.preventDefault();const d=await api('/api/admin/login',{method:'POST',body:{login:e.target.login.value.trim().toLowerCase(),password:e.target.password.value.trim()}});
   if(d.ok){const me=await api('/api/admin/me');showApp(me);} else $('#loginErr').textContent=d.status===429?'Слишком много попыток, подождите 15 минут':'Неверный логин или пароль';

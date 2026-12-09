@@ -302,7 +302,7 @@ $('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal();}
 $('#hallTime').addEventListener('change',e=>{S.hallTime=e.target.value;renderHall();});
 
 function showLogin(){$('#app').classList.add('hidden');$('#loginView').classList.remove('hidden');clearInterval(S._poll);}
-async function showApp(){$('#who').textContent=S.user?S.user.name:'';$('#loginView').classList.add('hidden');$('#app').classList.remove('hidden');await load();clearInterval(S._poll);S._poll=setInterval(()=>load(true),30000);}
+async function showApp(){$('#who').textContent=S.user?S.user.name:'';if(S.user&&S.user.role==='owner'&&!$('#ownerLink')){const a=document.createElement('a');a.id='ownerLink';a.href='/owner.html';a.className='btn btn-ghost';a.style.minHeight='38px';a.textContent='Отчёты';$('#logout').before(a);}$('#loginView').classList.add('hidden');$('#app').classList.remove('hidden');await load();clearInterval(S._poll);S._poll=setInterval(()=>load(true),30000);}
 $('#loginForm').addEventListener('submit',async e=>{
   e.preventDefault();const d=await api('/api/admin/login',{method:'POST',body:{login:e.target.login.value.trim().toLowerCase(),password:e.target.password.value.trim()}}).catch(()=>({}));
   if(d.ok){e.target.reset();$('#loginErr').textContent='';const me=await api('/api/admin/me');S.hours=me.hours||2;S.user=me.user;showApp();}
