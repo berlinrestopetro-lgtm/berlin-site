@@ -168,6 +168,33 @@ runuser -u berlin -- /usr/bin/node /opt/berlin-site/scripts/iiko-reports-check.j
 REP
 chmod +x /usr/local/bin/berlin-iiko-reports
 
+cat > /usr/local/bin/berlin-sagi <<'SAGI'
+#!/usr/bin/env bash
+# Подключение бонусной программы Sagi (личный кабинет гостя на сайте).
+set -e
+ENVF=/opt/berlin-site/.env
+echo "Какой сервер Sagi подключить?  1 — тестовый (test.sagibonus.com)   2 — рабочий (gateway.sagibonus.com)"
+read -rp "Введите 1 или 2: " E
+case "$E" in 2) U=https://gateway.sagibonus.com ;; *) U=https://test.sagibonus.com ;; esac
+read -rp "Логин бизнес-кабинета Sagi (телефон, например +77071234567): " L
+read -rsp "Пароль бизнес-кабинета (символы не видны): " P; echo
+[ -n "$L" ] && [ -n "$P" ] || { echo "Логин и пароль обязательны"; exit 1; }
+case "$P" in *[$'\n\r']*) echo "Пароль с переносом строки не подходит"; exit 1 ;; esac
+sed -i '/^SAGI_URL=/d;/^SAGI_LOGIN=/d;/^SAGI_PASSWORD=/d' "$ENVF"
+printf 'SAGI_URL=%s\nSAGI_LOGIN=%s\nSAGI_PASSWORD=%s\n' "$U" "$L" "$P" >> "$ENVF"; unset P
+chmod 600 "$ENVF"; chown berlin:berlin "$ENVF" 2>/dev/null || true
+rm -f /opt/berlin-site/data/sagi-token.json
+systemctl restart berlin-site
+echo "Сохранено. Проверяю вход…"
+runuser -u berlin -- /usr/bin/node /opt/berlin-site/scripts/sagi-check.js "$@"
+SAGI
+chmod +x /usr/local/bin/berlin-sagi
+cat > /usr/local/bin/berlin-sagi-check <<'SAGC'
+#!/usr/bin/env bash
+runuser -u berlin -- /usr/bin/node /opt/berlin-site/scripts/sagi-check.js "$@"
+SAGC
+chmod +x /usr/local/bin/berlin-sagi-check
+
 # Резервная копия броней каждый день, хранится 90 дней
 mkdir -p /var/backups/berlin && chmod 700 /var/backups/berlin
 cat > /etc/cron.daily/berlin-backup <<'BAK'

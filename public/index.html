@@ -268,7 +268,7 @@ header.site .wrap{display:flex;align-items:center;justify-content:space-between;
  </div>
  <div style="display:flex;gap:8px" id="groupRow"></div>
  <div class="scrollx" role="tablist" aria-label="Разделы" id="catRow"></div>
- <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><h2 class="disp" style="font-size:30px" id="catTitle"></h2><span style="font-size:13px;font-weight:700;color:var(--red-t)" id="catNote"></span></div>
+ <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><h2 class="disp" style="font-size:26px;white-space:nowrap" id="catTitle"></h2><span style="font-size:13px;font-weight:700;color:var(--red-t)" id="catNote"></span></div>
  <div class="menu-grid" id="dishList"></div>
  <p style="margin:6px 0 80px;font-size:12px;color:var(--muted);text-align:center">Обслуживание в зале — 10% · цены и наличие подтягиваются из iiko</p>
 </main></section>
@@ -296,6 +296,7 @@ header.site .wrap{display:flex;align-items:center;justify-content:space-between;
 <!-- BONUS -->
 <section class="view" id="v-account"><main class="wrap" style="max-width:640px;display:flex;flex-direction:column;gap:16px">
  <span class="eyebrow" style="color:var(--red-t)">БОНУСЫ</span><h1 class="disp" style="font-size:44px">Копите бонусы с каждого визита</h1>
+  <div class="card" id="guestBox" style="display:none"></div>
  <div class="card" style="background:var(--ink);color:var(--cream)"><b style="font-size:18px">Бонусная программа BERLIN работает в приложении Sagi</b><span style="color:#E0D4C6;line-height:1.55">Скачайте Sagi, зарегистрируйтесь по номеру телефона и назовите номер официанту при расчёте. Бонусы начислятся автоматически, а потратить их можно в следующий раз.</span></div>
  <div class="card"><b>День рождения</b><span style="color:var(--muted)">−10% за 3 дня до и 3 дня после дня рождения. Забронируйте стол заранее.</span><a href="#book" class="btn btn-red" style="align-self:flex-start">Забронировать стол</a></div>
 </main></section>
@@ -512,7 +513,50 @@ function openBookingForm(){
   });
 }
 
-function renderAccount(){}
+/* ---------- guest cabinet (Sagi) ---------- */
+const G={step:'phone',phone:'',data:null,loaded:false,busy:false};
+const fmtT=n=>n==null?'—':Math.round(n).toLocaleString('ru-RU')+' ₸';
+const fmtD=t=>t?new Date(t).toLocaleDateString('ru-RU',{day:'numeric',month:'short',year:'numeric'}):'';
+async function gApi(p,body){ const r=await fetch('/api/guest/'+p,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{}); let j={}; try{j=await r.json();}catch{} return {status:r.status,...j}; }
+const G_ERR={bad_phone:'Проверьте номер: нужен казахстанский мобильный +7 7XX…',not_member:'Этот номер ещё не участвует в бонусной программе. Скачайте Sagi и зарегистрируйтесь — или назовите номер официанту при следующем визите.',blocked:'Для этого номера бонусы недоступны. Обратитесь к администратору ресторана.',wait:'Код уже отправлен. Повторно — через минуту.',rate:'Слишком много попыток. Попробуйте через 15 минут.',expired:'Код устарел. Запросите новый.',too_many:'Слишком много неверных попыток. Запросите новый код.',wrong_code:'Неверный код.',sagi:'Бонусная система сейчас не отвечает. Попробуйте позже.'};
+async function renderAccount(){
+  const box=$('#guestBox');
+  if(!G.loaded){ G.loaded=true; const r=await gApi('me'); if(r.status===503){ box.style.display='none'; return; } if(r.ok){ G.data=r.guest; G.step='in'; } }
+  box.style.display='';
+  const inp='display:block;width:100%;margin-top:6px;min-height:48px;padding:0 14px;border-radius:14px;border:2px solid var(--line);font:600 16px Manrope;background:#fff';
+  if(G.step==='in'&&G.data){
+    const d=G.data, a=d.award;
+    const rows=(d.history||[]).map(h=>`<div style="display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line);font-size:14px"><span><b>${fmtD(h.at)}</b><br><span style="color:var(--muted)">чек ${fmtT(h.amount)}${h.status&&h.status!=='COMPLETED'?' · '+esc(h.status.toLowerCase()):''}</span></span><span style="text-align:right">${h.cashback?`<b style="color:#2E7D32">+${fmtT(h.cashback)}</b>`:''}${h.spent?`<br><b style="color:var(--red-t)">−${fmtT(h.spent)}</b>`:''}</span></div>`).join('');
+    box.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px"><div><b style="font-size:18px">${esc(d.name||'Гость BERLIN')}</b><div style="color:var(--muted);font-size:14px">${esc(d.phone)}${d.level?' · '+esc(d.level):''}</div></div><button class="btn btn-line" id="gOut" style="min-height:38px;padding:0 14px;font-size:13px">Выйти</button></div>
+     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px">
+      <div style="background:var(--ink);color:var(--cream);border-radius:18px;padding:16px"><div style="font-size:13px;color:#E0D4C6">Бонусы</div><div class="disp" style="font-size:26px;white-space:nowrap">${fmtT(d.balance)}</div></div>
+      <div style="background:var(--paper);border-radius:18px;padding:16px"><div style="font-size:13px;color:var(--muted)">Ваш кешбэк</div><div class="disp" style="font-size:26px;white-space:nowrap">${d.cashback==null?'—':d.cashback+'%'}</div></div>
+      ${d.spend!=null?`<div style="background:var(--paper);border-radius:18px;padding:16px"><div style="font-size:13px;color:var(--muted)">Сумма визитов</div><div class="disp" style="font-size:26px;white-space:nowrap">${fmtT(d.spend)}</div></div>`:''}
+     </div>
+     ${a&&a.need?`<div><b>${esc(a.title||'Награда')}</b> — ${a.have} из ${a.need}<div style="display:flex;gap:4px;margin-top:8px">${Array.from({length:a.need},(_,i)=>`<span style="flex:1;height:10px;border-radius:5px;background:${i<a.have?'var(--red)':'var(--line)'}"></span>`).join('')}</div></div>`:''}
+     <span style="color:var(--muted);font-size:14px;line-height:1.5">Чтобы списать бонусы, назовите номер официанту при расчёте — на телефон придёт код подтверждения.</span>
+     ${d.history?`<div><b>История</b>${rows||'<div style="color:var(--muted);font-size:14px;padding-top:8px">Операций пока нет</div>'}</div>`:''}`;
+    $('#gOut').onclick=async()=>{ await gApi('logout',{}); G.step='phone'; G.data=null; renderAccount(); };
+    return;
+  }
+  if(G.step==='code'){
+    box.innerHTML=`<b style="font-size:18px">Введите код из SMS</b><span style="color:var(--muted);font-size:14px">Отправили на ${esc(G.phone)}. Код действует 5 минут.</span>
+     <form id="gForm" style="display:flex;flex-direction:column;gap:12px"><input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" required placeholder="Код" style="${inp};letter-spacing:6px;font-size:22px;text-align:center"><span id="gErr" style="color:var(--red-t);font-weight:700;font-size:14px"></span><button class="btn btn-red" ${G.busy?'disabled':''}>Войти</button><button type="button" class="btn btn-line" id="gBack">Другой номер</button></form>`;
+    $('#gBack').onclick=()=>{ G.step='phone'; renderAccount(); };
+    $('#gForm').onsubmit=async e=>{ e.preventDefault(); const code=e.target.code.value; const r=await gApi('verify',{phone:G.phone,code});
+      if(r.ok){ const m=await gApi('me'); if(m.ok){ G.data=m.guest; G.step='in'; renderAccount(); return; } }
+      $('#gErr').textContent=(G_ERR[r.error]||'Не получилось войти. Попробуйте ещё раз.')+(r.left?` Осталось попыток: ${r.left}.`:'');
+      if(r.error==='expired'||r.error==='too_many'){ setTimeout(()=>{G.step='phone';renderAccount();},2500); } };
+    setTimeout(()=>$('#gForm input').focus(),30);
+    return;
+  }
+  box.innerHTML=`<b style="font-size:18px">Личный кабинет</b><span style="color:var(--muted);font-size:14px;line-height:1.5">Баланс бонусов, ваш процент кешбэка и история визитов. Войдите по номеру, на который копите бонусы в Sagi.</span>
+   <form id="gForm" style="display:flex;flex-direction:column;gap:12px"><label style="font-weight:800;font-size:14px">Телефон<input name="phone" type="tel" autocomplete="tel" required placeholder="+7 7__ ___ __ __" maxlength="20" value="${esc(G.phone)}" style="${inp}"></label><span id="gErr" style="color:var(--red-t);font-weight:700;font-size:14px;line-height:1.45"></span><button class="btn btn-ink">Получить код в SMS</button></form>`;
+  $('#gForm').onsubmit=async e=>{ e.preventDefault(); const btn=e.target.querySelector('button'); btn.disabled=true; btn.textContent='Отправляем…';
+    const r=await gApi('code',{phone:e.target.phone.value}); btn.disabled=false; btn.textContent='Получить код в SMS';
+    if(r.ok){ G.phone=r.phone; G.step='code'; renderAccount(); return; }
+    G.phone=e.target.phone.value; $('#gErr').textContent=G_ERR[r.error]||'Не получилось отправить код. Попробуйте позже.'; };
+}
 
 /* ---------- about ---------- */
 function renderAbout(){

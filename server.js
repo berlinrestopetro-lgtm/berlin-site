@@ -122,10 +122,45 @@ const server = http.createServer(async (req, res) => {
       return send(res, 404, { ok: false, error: 'not found' }, undefined, noStore);
     }
 
+    // Личный кабинет гостя (бонусы Sagi)
+    if (url.pathname.startsWith('/api/guest/')) {
+      const guest = require('./lib/guest'), sagi = require('./lib/sagi');
+      const secure = (req.headers['x-forwarded-proto'] || '') === 'https';
+      const noStore = { 'Cache-Control': 'no-store' };
+      if (!sagi.configured() || !process.env.ADMIN_SECRET) return send(res, 503, { ok: false, error: 'not_configured' }, undefined, noStore);
+      try {
+        if (url.pathname === '/api/guest/code' && req.method === 'POST') {
+          if (limited(ip, 'gc', 5, 15 * 60 * 1000)) return send(res, 429, { ok: false, error: 'rate' }, undefined, noStore);
+          const body = await readJson(req, 2000);
+          const r = await guest.requestCode(body.phone);
+          return send(res, r.ok ? 200 : (r.error === 'not_member' ? 404 : 400), r, undefined, noStore);
+        }
+        if (url.pathname === '/api/guest/verify' && req.method === 'POST') {
+          if (limited(ip, 'gv', 15, 15 * 60 * 1000)) return send(res, 429, { ok: false, error: 'rate' }, undefined, noStore);
+          const body = await readJson(req, 2000);
+          const r = guest.verifyCode(body.phone, body.code);
+          if (!r.ok) return send(res, 400, r, undefined, noStore);
+          return send(res, 200, { ok: true }, undefined, { ...noStore, 'Set-Cookie': guest.makeCookie(r.guest, secure) });
+        }
+        if (url.pathname === '/api/guest/logout' && req.method === 'POST') {
+          return send(res, 200, { ok: true }, undefined, { ...noStore, 'Set-Cookie': guest.clearCookie(secure) });
+        }
+        if (url.pathname === '/api/guest/me' && req.method === 'GET') {
+          const g = guest.current(req);
+          if (!g) return send(res, 401, { ok: false, error: 'auth' }, undefined, noStore);
+          return send(res, 200, { ok: true, guest: await guest.profile(g, url.searchParams.get('fresh') === '1') }, undefined, noStore);
+        }
+      } catch (e) {
+        console.error('[guest]', e.message);
+        return send(res, 502, { ok: false, error: 'sagi' }, undefined, noStore);
+      }
+      return send(res, 404, { ok: false, error: 'not found' }, undefined, noStore);
+    }
+
     if (url.pathname === '/api/health') {
       const m = await getMenu();
       return send(res, 200, { ok: true, menu: m.source, menuInfo: m.info || null, menuError: m.error || null,
-        telegram: !!(process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_CHAT_ID), admin: !!process.env.ADMIN_SECRET, staff: require('./lib/users').list().length });
+        telegram: !!(process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_CHAT_ID), admin: !!process.env.ADMIN_SECRET, sagi: require('./lib/sagi').configured() ? (process.env.SAGI_URL || 'test') : false, staff: require('./lib/users').list().length });
     }
     if (url.pathname.startsWith('/api/')) return send(res, 404, { error: 'not found' });
     if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, 'Method not allowed', 'text/plain');
