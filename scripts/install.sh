@@ -150,6 +150,24 @@ exec runuser -u berlin -- /usr/bin/node /opt/berlin-site/scripts/users.js "$@"
 USR
 chmod +x /usr/local/bin/berlin-user
 
+cat > /usr/local/bin/berlin-iiko-reports <<'REP'
+#!/usr/bin/env bash
+# Доступ сайта к отчётам iiko (кабинет владельца): логин и пароль сотрудника «Сайт Отчёты».
+# Пароль не сохраняется — в .env записывается только его SHA-1 (так требует iiko).
+set -e
+ENVF=/opt/berlin-site/.env
+read -rp "Логин сотрудника iiko для отчётов (например site_reports): " L
+read -rsp "Пароль этого сотрудника (символы не видны): " P; echo
+[ -n "$L" ] && [ -n "$P" ] || { echo "Логин и пароль обязательны"; exit 1; }
+H=$(printf '%s' "$P" | sha1sum | cut -d' ' -f1); unset P
+sed -i '/^IIKO_SERVER_URL=/d;/^IIKO_SERVER_LOGIN=/d;/^IIKO_SERVER_PASS_SHA1=/d' "$ENVF"
+printf 'IIKO_SERVER_URL=https://berlin.iiko.it\nIIKO_SERVER_LOGIN=%s\nIIKO_SERVER_PASS_SHA1=%s\n' "$L" "$H" >> "$ENVF"
+systemctl restart berlin-site
+echo "Сохранено. Проверяю доступ к отчётам…"
+runuser -u berlin -- /usr/bin/node /opt/berlin-site/scripts/iiko-reports-check.js
+REP
+chmod +x /usr/local/bin/berlin-iiko-reports
+
 # Резервная копия броней каждый день, хранится 90 дней
 mkdir -p /var/backups/berlin && chmod 700 /var/backups/berlin
 cat > /etc/cron.daily/berlin-backup <<'BAK'
