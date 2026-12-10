@@ -189,6 +189,11 @@ echo "Сохранено. Проверяю вход…"
 runuser -u berlin -- /usr/bin/node /opt/berlin-site/scripts/sagi-check.js "$@"
 SAGI
 chmod +x /usr/local/bin/berlin-sagi
+cat > /usr/local/bin/berlin-iiko-tables <<'IKT'
+#!/usr/bin/env bash
+runuser -u berlin -- /usr/bin/node /opt/berlin-site/scripts/iiko-tables-check.js "$@"
+IKT
+chmod +x /usr/local/bin/berlin-iiko-tables
 cat > /usr/local/bin/berlin-ai <<'AIK'
 #!/usr/bin/env bash
 # AI-помощник в кабинете владельца: ключ Anthropic API (console.anthropic.com → API Keys).
