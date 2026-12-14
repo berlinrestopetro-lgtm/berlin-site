@@ -5,3 +5,5 @@ data/users.json
 data/*.tmp
 data/sagi-token.json
 data/agent-usage.jsonl
+data/menu-edits.json
+data/uploads/

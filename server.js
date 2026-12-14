@@ -41,6 +41,18 @@ function readJson(req, max = 10000) {
   });
 }
 
+// Фото блюд, загруженные в кабинете (data/uploads). Имена случайные, поэтому кэш надолго.
+function serveUpload(res, urlPath) {
+  const m = /^\/uploads\/([a-f0-9]{24}\.(jpg|png|webp))$/.exec(urlPath);
+  if (!m) return send(res, 404, 'Not found', 'text/plain; charset=utf-8');
+  const file = path.join(require('./lib/menuEdits').UPLOADS, m[1]);
+  fs.stat(file, (err, st) => {
+    if (err || !st.isFile()) return send(res, 404, 'Not found', 'text/plain; charset=utf-8');
+    res.writeHead(200, { 'Content-Type': TYPES['.' + m[2]], 'Cache-Control': 'public, max-age=31536000, immutable', 'X-Content-Type-Options': 'nosniff' });
+    fs.createReadStream(file).pipe(res);
+  });
+}
+
 function serveStatic(req, res, urlPath) {
   let p = decodeURIComponent(urlPath);
   if (p === '/') p = '/index.html';
@@ -53,6 +65,58 @@ function serveStatic(req, res, urlPath) {
     res.writeHead(200, { 'Content-Type': TYPES[ext] || 'application/octet-stream', 'Cache-Control': cache, 'X-Content-Type-Options': 'nosniff' });
     fs.createReadStream(file).pipe(res);
   });
+}
+
+async function menuAdmin(req, url, user) {
+  const menu = require('./lib/menu'), ed = require('./lib/menuEdits');
+  const p = url.pathname.slice('/api/admin/menu'.length);
+  const log = what => console.log(`[menu-edit] ${user.login}: ${what}`);
+  if (p === '' && req.method === 'GET') {
+    if (url.searchParams.get('fresh') === '1') menu.refresh();
+    const f = await menu.getFullMenu();
+    let fresh = [], other = [];
+    if (f.products.length) {
+      const free = f.products.filter(x => x.price > 0 && !menu.VARIANT.test(menu.norm(x.name)) && !f.used.has(x.id))
+        .map(x => ({ id: x.id, name: x.name, price: x.price })).sort((a, b) => a.name.localeCompare(b.name, 'ru'));
+      let known = ed.known();
+      if (!known) { ed.setKnown(f.products.map(x => x.id)); known = f.products.map(x => x.id); }
+      const k = new Set(known);
+      fresh = free.filter(x => !k.has(x.id));
+      other = free.filter(x => k.has(x.id));
+    }
+    return { ok: true, source: f.source, error: f.error || null, updatedAt: new Date(f.at).toISOString(), cats: f.menu.cats, items: f.menu.items, fresh, other };
+  }
+  if (p === '/photo' && req.method === 'POST') {
+    const body = await readJson(req, 4.5 * 1024 * 1024);
+    const r = ed.savePhoto(body.data);
+    if (r.ok) log('фото ' + r.url);
+    return r;
+  }
+  if (p === '/item' && req.method === 'POST') {
+    const body = await readJson(req, 20000);
+    const r = ed.add(body);
+    if (r.ok) log(`добавил «${body.name}» (${r.id})`);
+    return r;
+  }
+  if (p === '/order' && req.method === 'POST') {
+    const body = await readJson(req, 50000);
+    return ed.setOrder(body.cat, body.ids);
+  }
+  if (p === '/known' && req.method === 'POST') {
+    const body = await readJson(req, 200000);
+    if (body.unmark) return ed.unmarkKnown(body.unmark);
+    return ed.markKnown(Array.isArray(body.ids) ? body.ids : []);
+  }
+  const m = p.match(/^\/item\/([a-z0-9]+)(\/reset)?$/);
+  if (m && m[2] && req.method === 'POST') { log('вернул как было ' + m[1]); return ed.reset(m[1]); }
+  if (m && !m[2] && req.method === 'PATCH') {
+    const body = await readJson(req, 20000);
+    const r = ed.update(m[1], body);
+    if (r.ok) log(`изменил ${m[1]}: ${Object.keys(body).join(', ')}`);
+    return r.error === 'not_found' ? { ...r, status: 404 } : r;
+  }
+  if (m && !m[2] && req.method === 'DELETE') { const r = ed.remove(m[1]); if (r.ok) log('удалил ' + m[1]); return r; }
+  return { ok: false, status: 404, error: 'not found' };
 }
 
 const server = http.createServer(async (req, res) => {
@@ -123,6 +187,12 @@ const server = http.createServer(async (req, res) => {
           return send(res, 502, { ok: false, errors: ['ai'], detail }, undefined, noStore);
         }
       }
+      // Меню сайта: правки владельца (фото, описания, новые блюда из iiko, скрыть/показать, порядок)
+      if (url.pathname.startsWith('/api/admin/menu')) {
+        if (user.role !== 'owner') return send(res, 403, { ok: false, errors: ['owner_only'] }, undefined, noStore);
+        const r = await menuAdmin(req, url, user);
+        return send(res, r.status || (r.ok ? 200 : 400), r, undefined, noStore);
+      }
       if (url.pathname === '/api/admin/bookings' && req.method === 'GET') {
         const from = url.searchParams.get('from'), to = url.searchParams.get('to');
         return send(res, 200, { ok: true, bookings: bookings.list(isoDate(from) ? from : null, isoDate(to) ? to : null) }, undefined, noStore);
@@ -181,6 +251,7 @@ const server = http.createServer(async (req, res) => {
     }
     if (url.pathname.startsWith('/api/')) return send(res, 404, { error: 'not found' });
     if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, 'Method not allowed', 'text/plain');
+    if (url.pathname.startsWith('/uploads/')) return serveUpload(res, url.pathname);
     return serveStatic(req, res, url.pathname);
   } catch (e) {
     console.error('[server]', e);

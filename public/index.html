@@ -112,6 +112,7 @@ header.site .wrap{display:flex;align-items:center;justify-content:space-between;
 .dish .nm{font-weight:800;font-size:15px;line-height:1.25}
 .dish .ds{font-size:12.5px;line-height:1.35;color:var(--muted)}
 .price{font-family:'Arian AMU';font-size:19px}
+.badge{align-self:flex-start;font-size:10px;font-weight:800;letter-spacing:.06em;padding:2px 8px;border-radius:999px;background:var(--blue);color:#fff}
 .pork{align-self:flex-start;font-size:10px;font-weight:800;letter-spacing:.06em;padding:2px 8px;border-radius:999px;background:#F2D9CF;color:#8A2A14}
 .add{width:44px;height:44px;border-radius:50%;border:none;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center;flex:none;font-size:22px;font-weight:800}
 .step{display:flex;align-items:center;gap:4px;background:var(--red);border-radius:999px;padding:0 4px;color:#fff}
@@ -397,9 +398,9 @@ function renderMenu(){
   $('#catNote').textContent= (S.mode!=='hall' && S.group==='b') ? 'алкоголь — только в зале' : cat.note;
   const items=MENU.items.filter(i=>i.cat===S.cat && !(S.noPork && i.pork));
   $('#dishList').innerHTML=items.map(i=>{ const q=S.cart[i.id]||0;
-    const pic=i.photo?`<img src="${IMG[i.photo]}" alt="${esc(i.name)}">`:`<div class="ph" style="background:${TILE[i.cat]||'#3962B7'}">${sun('#F3E9DE',50)}</div>`;
+    const src=IMG[i.photo]||(/^\/uploads\//.test(i.photo||'')?i.photo:''), pic=src?`<img src="${src}" alt="${esc(i.name)}" loading="lazy">`:`<div class="ph" style="background:${TILE[i.cat]||'#3962B7'}">${sun('#F3E9DE',50)}</div>`;
     const ctl=i.stop?'<span style="font-size:12px;font-weight:800;color:var(--muted)">нет сегодня</span>':S.mode==='hall'?'':q?`<div class="step"><button type="button" data-rem="${i.id}" aria-label="Убрать порцию">−</button><b>${q}</b><button type="button" data-add="${i.id}" aria-label="Добавить порцию">+</button></div>`:`<button type="button" class="add" data-add="${i.id}" aria-label="Добавить: ${esc(i.name)}">+</button>`;
-    return `<div class="dish">${pic}<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px"><span class="nm">${esc(i.name)}</span>${i.desc?`<span class="ds">${esc(i.desc)}</span>`:''}${i.pork?'<span class="pork">СВИНИНА</span>':''}<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:3px"><span class="price">${i.pl||fmt(i.price)}<span style="font-family:Manrope;font-size:12px;color:var(--muted)">${i.w?' · '+esc(i.w):''}</span></span>${ctl}</div></div></div>`; }).join('') || '<p style="color:var(--muted)">В этом разделе нет блюд без свинины.</p>';
+    return `<div class="dish">${pic}<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px"><span class="nm">${esc(i.name)}</span>${i.badge?`<span class="badge">${i.badge==='new'?'НОВИНКА':'ХИТ'}</span>`:''}${i.desc?`<span class="ds">${esc(i.desc)}</span>`:''}${i.pork?'<span class="pork">СВИНИНА</span>':''}<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:3px"><span class="price">${i.pl||fmt(i.price)}<span style="font-family:Manrope;font-size:12px;color:var(--muted)">${i.w?' · '+esc(i.w):''}</span></span>${ctl}</div></div></div>`; }).join('') || '<p style="color:var(--muted)">В этом разделе нет блюд без свинины.</p>';
   renderCart();
 }
 function renderCart(){

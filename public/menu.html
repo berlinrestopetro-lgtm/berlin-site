@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1F1D1A">
+<title>Меню сайта — BERLIN</title>
+<link rel="icon" type="image/png" href="/img/icon.png">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<style>
+@font-face{font-family:'Arian AMU';src:url('/fonts/arian.ttf') format('truetype');font-display:swap}
+@font-face{font-family:'Manrope';src:url('/fonts/manrope.ttf') format('truetype');font-weight:200 800;font-display:swap}
+:root{--red:#EE4320;--red-t:#B5361A;--blue:#3962B7;--cream:#F3E9DE;--paper:#FFF8F0;--ink:#1F1D1A;--muted:#5A544C;--line:#EADBCB;--good:#2F6B3A}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--cream);color:var(--ink);font-family:'Manrope',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font-family:inherit;font-size:15px;color:var(--ink)}
+.disp{font-family:'Arian AMU',sans-serif;font-weight:400;text-transform:uppercase;line-height:1;margin:0}
+.top{position:sticky;top:0;z-index:20;background:var(--ink);color:var(--cream);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.top .disp{font-size:22px}.top small{display:block;font-size:12px;color:#CDBFAF;font-weight:700}
+.top nav{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.top a{color:#CDBFAF;font-size:13px;font-weight:800;text-decoration:none;border:1.5px solid rgba(243,233,222,.3);border-radius:999px;padding:8px 12px;white-space:nowrap}
+.wrap{max-width:900px;margin:0 auto;padding:14px 14px 80px}
+.note{font-size:13px;color:var(--muted);margin:2px 2px 12px;line-height:1.45}
+.card{background:#fff;border-radius:20px;padding:16px;margin-top:12px}
+.card h2{font-size:16px;margin:0 0 4px;font-weight:800}
+.card .sub{font-size:13px;color:var(--muted);margin:0 0 10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:999px;border:none;font-weight:800;background:var(--red);color:#fff;cursor:pointer;white-space:nowrap}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid rgba(31,29,26,.18)}
+.btn.sm{min-height:36px;padding:0 13px;font-size:13.5px}
+.btn:disabled{opacity:.5;cursor:default}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.bar input,.bar select{min-height:44px;border-radius:14px;border:1.5px solid var(--line);padding:0 12px;background:#fff}
+.bar input{flex:1;min-width:180px}
+.list{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.row{display:flex;gap:12px;align-items:center;background:var(--paper);border-radius:18px;padding:8px 10px}
+.row.off{opacity:.55}
+.row img,.row .ph{width:64px;height:64px;border-radius:14px;object-fit:cover;flex:none;background:var(--line)}
+.row .ph{display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:var(--muted);text-align:center}
+.row .main{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.row .nm{font-weight:800;font-size:15px;line-height:1.25}
+.row .meta{font-size:12.5px;color:var(--muted)}
+.row .acts{display:flex;gap:4px;align-items:center;flex:none}
+@media (max-width:560px){.row .ed{display:none}}
+.row{cursor:pointer}
+.mv{width:34px;height:34px;border-radius:10px;border:1.5px solid var(--line);background:#fff;font-weight:800;cursor:pointer}
+.mv:disabled{opacity:.3;cursor:default}
+.pills{display:flex;gap:4px;flex-wrap:wrap}
+.pill{font-size:10.5px;font-weight:800;letter-spacing:.04em;padding:2px 8px;border-radius:999px;background:#EFE6DB;color:var(--muted);text-transform:uppercase}
+.pill.blue{background:var(--blue);color:#fff}.pill.red{background:#F2D9CF;color:#8A2A14}.pill.ink{background:var(--ink);color:var(--cream)}
+.newrow{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.newrow:first-of-type{border-top:none}
+.newrow b{font-size:15px}.newrow span{color:var(--muted);font-size:13px}
+.state{text-align:center;padding:40px 10px;color:var(--muted);font-weight:700}
+.login{max-width:360px;margin:12vh auto 0;padding:0 18px;display:flex;flex-direction:column;gap:12px;text-align:center}
+.login input{min-height:52px;border-radius:14px;border:1.5px solid var(--line);padding:0 14px;font-size:17px}
+.err{color:var(--red-t);font-weight:800;font-size:14px;min-height:1em;margin:0}
+.hidden{display:none!important}
+/* редактор */
+.modal{position:fixed;inset:0;z-index:50;background:rgba(31,29,26,.55);display:flex;align-items:flex-end;justify-content:center}
+@media (min-width:640px){.modal{align-items:center}}
+.sheet{background:var(--paper);width:min(560px,100vw);max-height:100dvh;overflow-y:auto;border-radius:24px 24px 0 0;padding:18px 18px 24px}
+@media (min-width:640px){.sheet{border-radius:24px;max-height:calc(100dvh - 40px)}}
+.sheet h3{margin:0 0 12px;font-size:18px;font-weight:800}
+.f{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}
+.f label{font-size:12.5px;font-weight:800;color:var(--muted)}
+.f input,.f select,.f textarea{min-height:46px;border-radius:14px;border:1.5px solid var(--line);padding:10px 12px;background:#fff;width:100%}
+.f textarea{min-height:80px;resize:vertical;line-height:1.4}
+.f small{font-size:12px;color:var(--muted)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chk{display:flex;gap:10px;align-items:center;font-weight:700;font-size:15px;margin:4px 0 12px;cursor:pointer}
+.chk input{width:22px;height:22px;accent-color:var(--red)}
+.photo{display:flex;gap:12px;align-items:center;margin-bottom:14px}
+.photo img,.photo .ph{width:110px;height:110px;border-radius:18px;object-fit:cover;background:var(--line);flex:none;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:var(--muted)}
+.photo div{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.foot{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;margin-top:6px}
+.foot span{display:flex;gap:8px;flex-wrap:wrap}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:60;background:var(--ink);color:var(--cream);padding:12px 18px;border-radius:999px;font-weight:800;font-size:14px;display:none;max-width:calc(100vw - 32px);text-align:center}
+</style>
+</head>
+<body>
+<section id="loginView" class="login hidden">
+ <img src="/img/logoRed.png" alt="BERLIN" style="height:60px;width:auto;align-self:center">
+ <h1 class="disp" style="font-size:28px">Меню сайта</h1>
+ <form id="loginForm" style="display:flex;flex-direction:column;gap:10px">
+  <input name="login" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Логин" required>
+  <input type="password" name="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Пароль" required>
+  <p class="err" id="loginErr"></p>
+  <button class="btn" style="min-height:52px;font-size:16px">Войти</button>
+ </form>
+</section>
+
+<div id="app" class="hidden">
+ <header class="top">
+  <div><small>BERLIN · <span id="who"></span></small><span class="disp">Меню сайта</span></div>
+  <nav><a href="/owner.html">Отчёты</a><a href="/admin.html">Журнал броней</a><a href="#" id="logout">Выйти</a></nav>
+ </header>
+ <main class="wrap">
+  <p class="note" id="note">Цены и стоп-лист берутся из iiko и обновляются сами. Здесь меняются фото, названия и описания, раздел, отметки «Новинка» и «Хит», порядок, а также можно скрыть блюдо или добавить новое. Изменения появляются на сайте сразу.</p>
+  <p class="err" id="warn" style="margin:0 2px 10px"></p>
+  <div id="freshBox"></div>
+  <div class="bar">
+   <input type="search" id="q" placeholder="Найти блюдо…" aria-label="Найти блюдо">
+   <select id="cat"></select>
+   <button class="btn" id="addBtn">+ Добавить блюдо</button>
+  </div>
+  <div class="list" id="list"><div class="state">Загружаю меню…</div></div>
+  <div class="card" id="otherCard" style="display:none">
+   <h2>Позиции iiko, которых нет на сайте</h2>
+   <p class="sub">Всё из iiko с ценой, что пока не на сайте (без вариантов для Wolt, обедов, персонала). Нужное можно добавить.</p>
+   <input type="search" id="oq" placeholder="Найти в iiko…" style="min-height:44px;border-radius:14px;border:1.5px solid var(--line);padding:0 12px;width:100%">
+   <div id="otherList" style="margin-top:8px"></div>
+  </div>
+  <p style="text-align:center;margin-top:18px"><button class="btn ghost sm" id="otherBtn" style="display:none">Показать все позиции iiko, которых нет на сайте</button></p>
+ </main>
+</div>
+
+<div class="modal hidden" id="modal"><form class="sheet" id="ed" novalidate>
+ <h3 id="edTitle">Блюдо</h3>
+ <div class="photo"><span id="edPic"></span><div>
+  <label class="btn ghost sm" style="cursor:pointer">Загрузить фото<input type="file" id="edFile" accept="image/*" hidden></label>
+  <button type="button" class="btn ghost sm" id="edNoPic">Убрать фото</button>
+  <small style="font-size:12px;color:var(--muted)">Лучше квадратное, блюдо крупно</small>
+ </div></div>
+ <div class="f"><label for="edName">Название</label><input id="edName" maxlength="120" required></div>
+ <div class="f"><label for="edDesc">Описание</label><textarea id="edDesc" maxlength="400" placeholder="состав или пара слов о блюде"></textarea></div>
+ <div class="two">
+  <div class="f"><label for="edCat">Раздел</label><select id="edCat"></select></div>
+  <div class="f"><label for="edW">Выход</label><input id="edW" maxlength="40" placeholder="например, 300 г"></div>
+ </div>
+ <div class="two">
+  <div class="f"><label for="edPrice">Цена, ₸</label><input id="edPrice" type="number" inputmode="numeric" min="0" step="10"><small id="edPriceNote"></small></div>
+  <div class="f"><label for="edBadge">Отметка</label><select id="edBadge"><option value="">нет</option><option value="new">Новинка</option><option value="hit">Хит</option></select></div>
+ </div>
+ <label class="chk"><input type="checkbox" id="edShow"> Показывать на сайте</label>
+ <label class="chk"><input type="checkbox" id="edPork"> Свинина (отметка для гостей)</label>
+ <p class="err" id="edErr"></p>
+ <div class="foot">
+  <span><button class="btn" id="edSave">Сохранить</button><button type="button" class="btn ghost" id="edCancel">Отмена</button></span>
+  <span><button type="button" class="btn ghost sm" id="edReset">Вернуть как было</button><button type="button" class="btn ghost sm" id="edDel" style="color:var(--red-t)">Удалить с сайта</button></span>
+ </div>
+</form></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>n==null?'—':Math.round(n).toLocaleString('ru-RU')+' ₸';
+// фото из старого меню сайта (ключ → файл в /img)
+const IMG={"window":1,"longtable":1,"vip":1,"bar":1,"facade":1,"paul":1,"saus":1,"rulka":1,"pretzel":1,"lamb":1,"brisket":1,"oxtail":1,"ilya":1,"chef":1,"hostess":1,"pair":1,"waiter":1,"shak":1,"dran":1,"pelm":1,"beer2":1,"horse":1,"sea":1,"shrimp":1,"mussels":1,"eggpl":1,"comp2":1,"brioche":1,"noodle":1,"pickles":1};
+const src=p=>!p?'':p.startsWith('/uploads/')?p:IMG[p]?`/img/${p}.jpg`:'';
+const S={items:[],cats:[],fresh:[],other:[],cat:'',q:'',ed:null};
+let toastT;
+function toast(t){const el=$('#toast');el.textContent=t;el.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>el.style.display='none',2600);}
+
+async function api(path,opt={}){
+  const r=await fetch(path,{credentials:'same-origin',headers:{'Content-Type':'application/json'},...opt,body:opt.body?JSON.stringify(opt.body):undefined});
+  const d=await r.json().catch(()=>({}));return {status:r.status,...d};
+}
+
+async function load(fresh){
+  const d=await api('/api/admin/menu'+(fresh?'?fresh=1':''));
+  if(d.status===401)return showLogin();
+  if(d.status===403){$('#list').innerHTML='<div class="state">Раздел доступен только владельцу.</div>';return;}
+  if(!d.ok){$('#list').innerHTML='<div class="state">Не удалось загрузить меню. Обновите страницу.</div>';return;}
+  Object.assign(S,{items:d.items,cats:d.cats,fresh:d.fresh||[],other:d.other||[]});
+  const catOpts=S.cats.map(c=>`<option value="${c.id}">${c.g==='b'?'Бар · ':''}${esc(c.label)}</option>`).join('');
+  if(!$('#cat').options.length||$('#cat').dataset.n!==String(S.cats.length)){$('#cat').innerHTML='<option value="">Все разделы</option>'+catOpts;$('#cat').dataset.n=S.cats.length;$('#edCat').innerHTML=catOpts;$('#cat').value=S.cat;}
+  $('#warn').textContent=d.source==='iiko'?'':d.source==='local'?'iiko не подключена — цены из файла меню.':'iiko сейчас не отвечает — показаны последние известные цены.';
+  $('#otherBtn').style.display=S.other.length||S.fresh.length?'':'none';
+  render();
+}
+
+const catLabel=id=>(S.cats.find(c=>c.id===id)||{}).label||id;
+function rowHtml(i,k,list){
+  const p=src(i.photo), canMove=S.cat&&!S.q;
+  const pills=[i.hidden?'<span class="pill ink">скрыто</span>':'',i.badge==='new'?'<span class="pill blue">новинка</span>':'',i.badge==='hit'?'<span class="pill blue">хит</span>':'',i.stop?'<span class="pill">нет сегодня (стоп-лист)</span>':'',i.pork?'<span class="pill red">свинина</span>':'',!i.base?'<span class="pill">добавлено</span>':''].join('');
+  const price=i.pl?esc(i.pl):money(i.price);
+  return `<div class="row ${i.hidden?'off':''}" data-edit="${i.id}">${p?`<img src="${p}" alt="" loading="lazy">`:'<div class="ph">нет<br>фото</div>'}
+   <div class="main"><span class="nm">${esc(i.name)}</span>${pills?`<div class="pills">${pills}</div>`:''}<span class="meta">${S.cat?'':esc(catLabel(i.cat))+' · '}${price}${i.iiko?' · цена из iiko':' · цена с сайта'}</span></div>
+   <div class="acts">${canMove?`<button class="mv" data-up="${k}" ${k===0?'disabled':''} aria-label="Выше">↑</button><button class="mv" data-down="${k}" ${k===list.length-1?'disabled':''} aria-label="Ниже">↓</button>`:''}<button class="btn ghost sm ed" data-edit="${i.id}">Изменить</button></div></div>`;
+}
+function filtered(){
+  const q=S.q.toLowerCase().replace(/ё/g,'е');
+  return S.items.filter(i=>(!S.cat||i.cat===S.cat)&&(!q||(i.name+' '+(i.desc||'')).toLowerCase().replace(/ё/g,'е').includes(q)));
+}
+function render(){
+  const list=filtered();
+  $('#list').innerHTML=list.length?list.map((i,k)=>rowHtml(i,k,list)).join(''):'<div class="state">Ничего не найдено</div>';
+  $('#freshBox').innerHTML=S.fresh.length?`<div class="card" style="border:2px solid var(--blue)"><h2>Новое в iiko: ${S.fresh.length}</h2><p class="sub">Эти позиции появились в iiko, на сайте их пока нет. Добавьте нужные — цена подтянется сама.</p>
+   ${S.fresh.map(x=>`<div class="newrow"><div><b>${esc(x.name)}</b> <span>${money(x.price)}</span></div><span style="display:flex;gap:6px"><button class="btn sm" data-addiiko="${esc(x.id)}">Добавить на сайт</button><button class="btn ghost sm" data-skip="${esc(x.id)}">Не нужно</button></span></div>`).join('')}
+   ${S.fresh.length>1?'<p style="margin:10px 0 0"><button class="btn ghost sm" id="skipAll">Не нужно — всё</button></p>':''}</div>`:'';
+  renderOther();
+}
+function renderOther(){
+  if($('#otherCard').style.display==='none')return;
+  const q=$('#oq').value.toLowerCase().replace(/ё/g,'е');
+  const l=S.other.filter(x=>!q||x.name.toLowerCase().replace(/ё/g,'е').includes(q));
+  $('#otherList').innerHTML=l.slice(0,200).map(x=>`<div class="newrow"><div><b>${esc(x.name)}</b> <span>${money(x.price)}</span></div><button class="btn ghost sm" data-addiiko="${esc(x.id)}">Добавить на сайт</button></div>`).join('')+(l.length>200?`<p class="sub">Показаны первые 200 из ${l.length} — уточните поиск.</p>`:'')||'<p class="sub">Ничего не найдено</p>';
+}
+
+// ---------- редактор ----------
+function openEd(item,{iiko}={}){
+  const isNew=!item;
+  const it=item||{name:iiko?iiko.name:'',desc:'',w:'',cat:S.cat||S.cats[0].id,price:iiko?iiko.price:'',photo:'',pork:false,hidden:false,badge:iiko?'new':'',iiko:!!iiko,base:false};
+  S.ed={id:item&&item.id,isNew,iikoId:iiko&&iiko.id,photo:it.photo||'',orig:it};
+  $('#edTitle').textContent=isNew?(iiko?'Добавить из iiko':'Новое блюдо'):'Изменить блюдо';
+  $('#edName').value=it.name;$('#edDesc').value=it.desc||'';$('#edW').value=it.w||'';$('#edCat').value=it.cat;
+  $('#edPrice').value=it.price??'';$('#edBadge').value=it.badge||'';$('#edShow').checked=!it.hidden;$('#edPork').checked=!!it.pork;
+  const fromIiko=it.iiko||!!iiko;
+  $('#edPrice').disabled=fromIiko;
+  $('#edPriceNote').textContent=fromIiko?'Цена из iiko, меняется в iiko':it.pl?'На сайте показано: '+it.pl:'Блюдо не связано с iiko — цена отсюда';
+  $('#edReset').style.display=!isNew&&it.base&&it.edited?'':'none';
+  $('#edDel').style.display=!isNew&&!it.base?'':'none';
+  $('#edErr').textContent='';
+  pic();
+  $('#modal').classList.remove('hidden');document.body.style.overflow='hidden';
+  setTimeout(()=>$('#edName').focus({preventScroll:true}),50);
+}
+function closeEd(){$('#modal').classList.add('hidden');document.body.style.overflow='';S.ed=null;$('#edFile').value='';}
+function pic(){const p=src(S.ed.photo);$('#edPic').innerHTML=p?`<img src="${p}" alt="">`:'<div class="ph">нет фото</div>';$('#edNoPic').style.display=p?'':'none';}
+
+async function resize(file){
+  const bmp=await createImageBitmap(file).catch(()=>null);
+  let img=bmp;
+  if(!img){img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=URL.createObjectURL(file);}).catch(()=>null);}
+  if(!img)throw new Error('open');
+  const w=img.width,h=img.height,k=Math.min(1,1400/Math.max(w,h));
+  const c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);
+  c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+  return c.toDataURL('image/jpeg',0.86);
+}
+$('#edFile').addEventListener('change',async e=>{
+  const f=e.target.files[0];if(!f||!S.ed)return;
+  $('#edErr').textContent='';$('#edSave').disabled=true;$('#edPic').innerHTML='<div class="ph">загружаю…</div>';
+  try{
+    const data=await resize(f);
+    const r=await api('/api/admin/menu/photo',{method:'POST',body:{data}});
+    if(!r.ok)throw new Error(r.error||'upload');
+    S.ed.photo=r.url;
+  }catch(err){$('#edErr').textContent=err.message==='open'?'Не получилось открыть фото. Сохраните его как JPG и попробуйте снова.':'Фото не загрузилось, попробуйте ещё раз.';}
+  $('#edSave').disabled=false;pic();
+});
+$('#edNoPic').onclick=()=>{S.ed.photo='';pic();};
+$('#edCancel').onclick=closeEd;
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeEd();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.ed)closeEd();});
+
+$('#ed').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const body={name:$('#edName').value.trim(),desc:$('#edDesc').value.trim(),w:$('#edW').value.trim(),cat:$('#edCat').value,photo:S.ed.photo,badge:$('#edBadge').value,hidden:!$('#edShow').checked,pork:$('#edPork').checked};
+  if(!body.name){$('#edErr').textContent='Введите название';return;}
+  if(!$('#edPrice').disabled){const p=$('#edPrice').value;if(p===''&&S.ed.isNew){$('#edErr').textContent='Укажите цену';return;}if(p!=='')body.price=+p;}
+  if(S.ed.iikoId)body.iikoId=S.ed.iikoId;
+  $('#edSave').disabled=true;
+  const r=S.ed.isNew?await api('/api/admin/menu/item',{method:'POST',body}):await api('/api/admin/menu/item/'+S.ed.id,{method:'PATCH',body});
+  $('#edSave').disabled=false;
+  if(r.status===401)return showLogin();
+  if(!r.ok){$('#edErr').textContent={name:'Введите название',cat:'Выберите раздел',price:'Проверьте цену',photo:'Проблема с фото'}[r.error]||'Не сохранилось, попробуйте ещё раз';return;}
+  closeEd();toast(S.ed===null&&body.hidden?'Сохранено. Блюдо скрыто с сайта':'Сохранено — уже на сайте');load(!!body.iikoId);
+});
+$('#edReset').onclick=async()=>{if(!confirm('Вернуть блюдо к исходному виду? Ваши правки по нему пропадут.'))return;const r=await api('/api/admin/menu/item/'+S.ed.id+'/reset',{method:'POST'});if(r.ok){closeEd();toast('Вернули как было');load();}};
+$('#edDel').onclick=async()=>{if(!confirm('Удалить блюдо с сайта? В iiko оно останется.'))return;const r=await api('/api/admin/menu/item/'+S.ed.id,{method:'DELETE'});if(r.ok){closeEd();toast('Удалено с сайта');load();}};
+
+// ---------- список ----------
+document.addEventListener('click',async e=>{
+  const t=e.target.closest('button,a')||e.target.closest('.row[data-edit]');if(!t)return;
+  if(t.dataset.edit){openEd(S.items.find(i=>i.id===t.dataset.edit));return;}
+  if(t.dataset.addiiko){const x=S.fresh.find(y=>y.id===t.dataset.addiiko)||S.other.find(y=>y.id===t.dataset.addiiko);if(x)openEd(null,{iiko:x});return;}
+  if(t.dataset.skip){await api('/api/admin/menu/known',{method:'POST',body:{ids:[t.dataset.skip]}});const x=S.fresh.find(y=>y.id===t.dataset.skip);S.fresh=S.fresh.filter(y=>y!==x);if(x)S.other.push(x);render();return;}
+  if(t.id==='skipAll'){await api('/api/admin/menu/known',{method:'POST',body:{ids:S.fresh.map(x=>x.id)}});S.other.push(...S.fresh);S.fresh=[];render();return;}
+  if(t.dataset.up||t.dataset.down){
+    const list=filtered(),k=+(t.dataset.up||t.dataset.down),j=t.dataset.up?k-1:k+1;
+    if(j<0||j>=list.length)return;
+    [list[k],list[j]]=[list[j],list[k]];
+    const a=S.items.indexOf(list[j]),b=S.items.indexOf(list[k]);[S.items[a],S.items[b]]=[S.items[b],S.items[a]];
+    render();
+    const r=await api('/api/admin/menu/order',{method:'POST',body:{cat:S.cat,ids:list.map(i=>i.id)}});
+    if(!r.ok){toast('Порядок не сохранился');load();}
+    return;
+  }
+  if(t.id==='addBtn'){openEd(null);return;}
+  if(t.id==='otherBtn'){const c=$('#otherCard');const on=c.style.display==='none';c.style.display=on?'':'none';t.textContent=on?'Скрыть позиции iiko':'Показать все позиции iiko, которых нет на сайте';renderOther();return;}
+  if(t.id==='logout'){e.preventDefault();api('/api/admin/logout',{method:'POST'}).finally(showLogin);}
+});
+$('#q').addEventListener('input',e=>{S.q=e.target.value.trim();render();});
+$('#cat').addEventListener('change',e=>{S.cat=e.target.value;render();});
+$('#oq').addEventListener('input',renderOther);
+
+function showLogin(){$('#app').classList.add('hidden');$('#loginView').classList.remove('hidden');}
+function showApp(me){$('#who').textContent=me.user.name;$('#loginView').classList.add('hidden');$('#app').classList.remove('hidden');load();}
+$('#loginForm').addEventListener('submit',async e=>{
+  e.preventDefault();const d=await api('/api/admin/login',{method:'POST',body:{login:e.target.login.value.trim().toLowerCase(),password:e.target.password.value.trim()}});
+  if(d.ok){const me=await api('/api/admin/me');showApp(me);} else $('#loginErr').textContent=d.status===429?'Слишком много попыток, подождите 15 минут':'Неверный логин или пароль';
+});
+(async()=>{const me=await api('/api/admin/me');if(me.ok)showApp(me);else showLogin();})();
+</script>
+</body>
+</html>
