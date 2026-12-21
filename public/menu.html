@@ -147,7 +147,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=n=>n==null?'—':Math.round(n).toLocaleString('ru-RU')+' ₸';
 // фото из старого меню сайта (ключ → файл в /img)
-const IMG={"window":1,"longtable":1,"vip":1,"bar":1,"facade":1,"paul":1,"saus":1,"rulka":1,"pretzel":1,"lamb":1,"brisket":1,"oxtail":1,"ilya":1,"chef":1,"hostess":1,"pair":1,"waiter":1,"shak":1,"dran":1,"pelm":1,"beer2":1,"horse":1,"sea":1,"shrimp":1,"mussels":1,"eggpl":1,"comp2":1,"brioche":1,"noodle":1,"pickles":1,"bavar":1,"waffle":1,"sandw":1,"eggs":1,"bened":1,"syrn":1,"set1":1,"set2":1,"set3":1,"set4":1,"set5":1,"plov":1};
+const IMG={"window":1,"longtable":1,"vip":1,"bar":1,"facade":1,"paul":1,"saus":1,"rulka":1,"pretzel":1,"lamb":1,"brisket":1,"oxtail":1,"ilya":1,"chef":1,"hostess":1,"pair":1,"waiter":1,"shak":1,"dran":1,"pelm":1,"beer2":1,"horse":1,"sea":1,"shrimp":1,"mussels":1,"eggpl":1,"comp2":1,"brioche":1,"noodle":1,"pickles":1,"bavar":1,"waffle":1,"sandw":1,"eggs":1,"bened":1,"syrn":1,"set1":1,"set2":1,"set3":1,"set4":1,"set5":1,"plov":1,"l_pelm":1,"l_eggpl":1,"l_horse":1,"l_harcho":1,"l_vineg":1,"l_schn":1,"l_noodle":1,"l_pumpk":1,"l_psoup":1,"l_tongue":1,"l_salmon":1,"l_kaz":1,"l_duck":1,"l_thai":1};
 const src=p=>!p?'':p.startsWith('/uploads/')?p:IMG[p]?`/img/${p}.jpg`:'';
 const S={items:[],cats:[],fresh:[],other:[],cat:'',q:'',ed:null};
 let toastT;
